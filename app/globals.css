@@ -1,0 +1,98 @@
+@import "tailwindcss";
+
+@theme {
+  /* Brand colours */
+  --color-brand-primary: #C46230;
+  --color-brand-dark:    #723B18;
+  --color-brand-mid:     #8A4222;
+  --color-brand-accent:  #DF7A26;
+  --color-brand-bg:      #FAF7F4;
+  --color-brand-text:    #1A1008;
+  --color-brand-muted:   #7A6A5A;
+  --color-brand-border:  rgba(114, 59, 24, 0.12);
+
+  /* Fonts */
+  --font-display: "Bebas Neue", sans-serif;
+  --font-body:    "Inter", sans-serif;
+}
+
+/* ── Base Styles ──────────────────────────────────────── */
+/* Applied to raw HTML elements across the whole site     */
+@layer base {
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-brand-bg);
+    color: var(--color-brand-text);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  img {
+    display: block;
+    max-width: 100%;
+  }
+}
+
+/* ── Component Classes ────────────────────────────────── */
+/* Shorthand classes you will use throughout the project  */
+@layer components {
+
+  /* Primary button — burnt orange, used for main CTAs */
+  .btn-primary {
+    @apply bg-brand-primary text-white text-xs font-semibold
+           tracking-widest uppercase px-9 py-4 inline-block
+           transition-colors duration-200 hover:bg-brand-dark
+           cursor-pointer border-none;
+  }
+
+  /* Dark button — deep brown, used for cart and secondary CTAs */
+  .btn-dark {
+    @apply bg-brand-dark text-white text-xs font-semibold
+           tracking-widest uppercase px-9 py-4 inline-block
+           transition-colors duration-200 hover:bg-brand-primary
+           cursor-pointer border-none;
+  }
+
+  /* Ghost button — text only with underline, used for subtle links */
+  .btn-ghost {
+    @apply text-brand-dark text-xs font-medium tracking-widest
+           uppercase border-b border-brand-dark pb-0.5
+           transition-colors duration-200
+           hover:text-brand-primary hover:border-brand-primary;
+  }
+
+  /* Section label — small uppercase text above section titles */
+  /* Example: "Shop by Category" above the category grid      */
+  .section-label {
+    @apply text-[11px] font-medium tracking-[0.2em]
+           uppercase text-brand-muted mb-8 block;
+  }
+
+  /* Product badge — the "New" or "Best Seller" tag on product cards */
+  .product-tag {
+    @apply absolute top-3 left-3 text-[10px] font-semibold
+           tracking-widest uppercase px-2.5 py-1 text-white
+           bg-brand-primary;
+  }
+
+  /* Bestseller variant — dark brown instead of orange */
+  .product-tag-dark {
+    @apply absolute top-3 left-3 text-[10px] font-semibold
+           tracking-widest uppercase px-2.5 py-1 text-white
+           bg-brand-dark;
+  }
+}
