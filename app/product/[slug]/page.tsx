@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ShoppingBag, Heart, ChevronLeft } from "lucide-react";
 import { formatPrice, getProductImage } from "@/lib/utils";
 import { useCartStore } from "@/store/cartStore";
+import { useWishlistStore } from "@/store/wishlistStore";
 import type { WCProduct, WCVariation } from "@/types/woocommerce";
 
 // ── Fallback Products ─────────────────────────────────────
@@ -81,6 +82,8 @@ export default function ProductPage({
   const [sizeError,      setSizeError]      = useState(false);
 
   const addItem = useCartStore((s) => s.addItem);
+  const toggleWishlist  = useWishlistStore((s) => s.toggleItem);
+  const isWishlisted    = useWishlistStore((s) => s.isWishlisted(product?.id ?? 0));
 
   // ── Fetch product data ────────────────────────────────
   useEffect(() => {
@@ -342,10 +345,28 @@ export default function ProductPage({
               {added ? "Added to Cart ✓" : "Add to Cart"}
             </button>
             <button
-              aria-label="Add to wishlist"
-              className="w-14 h-14 border border-brand-border flex items-center justify-center text-brand-dark hover:text-brand-primary hover:border-brand-primary transition-all"
+              aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
+              onClick={() => {
+                if (!product) return;
+                toggleWishlist({
+                  id:    product.id!,
+                  name:  product.name!,
+                  slug:  product.slug!,
+                  price: product.price ?? "0",
+                  image: getProductImage(product.images ?? []),
+                });
+              }}
+              className={`w-14 h-14 border flex items-center justify-center transition-all ${
+                isWishlisted
+                  ? "border-brand-primary text-brand-primary bg-brand-primary/5"
+                  : "border-brand-border text-brand-dark hover:text-brand-primary hover:border-brand-primary"
+              }`}
             >
-              <Heart size={18} strokeWidth={1.8} />
+              <Heart
+                size={18}
+                strokeWidth={1.8}
+                fill={isWishlisted ? "currentColor" : "none"}
+              />
             </button>
           </div>
 
