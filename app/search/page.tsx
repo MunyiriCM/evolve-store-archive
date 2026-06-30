@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { Suspense, useState, useEffect, useCallback } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
@@ -34,10 +34,13 @@ function mockSearch(query: string) {
   ) as unknown as WCProduct[];
 }
 
-// ── Popular searches ──────────────────────────────────────
 const POPULAR = ["Hoodie", "Tee", "Cargo", "Beanie", "Jacket", "Accessories"];
 
-export default function SearchPage() {
+// ── Inner component that uses useSearchParams ─────────────
+// Must be wrapped in <Suspense> by the parent — this is
+// required by Next.js for any component using useSearchParams
+// when the page is statically prerendered at build time.
+function SearchContent() {
   const searchParams = useSearchParams();
   const initialQuery = searchParams.get("q") ?? "";
 
@@ -46,7 +49,6 @@ export default function SearchPage() {
   const [loading,  setLoading]  = useState(false);
   const [searched, setSearched] = useState(false);
 
-  // ── Run search ────────────────────────────────────────
   const runSearch = useCallback(async (q: string) => {
     if (q.trim().length < 2) { setResults([]); setSearched(false); return; }
     setLoading(true);
@@ -64,7 +66,6 @@ export default function SearchPage() {
     }
   }, []);
 
-  // Run search on initial load if query in URL
   useEffect(() => {
     if (initialQuery) runSearch(initialQuery);
   }, [initialQuery, runSearch]);
@@ -72,7 +73,6 @@ export default function SearchPage() {
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     runSearch(query);
-    // Update URL without page reload
     window.history.pushState({}, "", `/search?q=${encodeURIComponent(query)}`);
   }
 
@@ -99,14 +99,9 @@ export default function SearchPage() {
           SEARCH
         </h1>
 
-        {/* Search Input */}
         <form onSubmit={handleSubmit} className="max-w-2xl">
           <div className="flex items-center border-2 border-brand-dark bg-white focus-within:border-brand-primary transition-colors">
-            <Search
-              size={18}
-              className="ml-5 text-brand-muted flex-shrink-0"
-              strokeWidth={1.8}
-            />
+            <Search size={18} className="ml-5 text-brand-muted flex-shrink-0" strokeWidth={1.8} />
             <input
               type="text"
               value={query}
@@ -134,7 +129,6 @@ export default function SearchPage() {
           </div>
         </form>
 
-        {/* Popular Searches */}
         {!searched && (
           <div className="mt-6 flex items-center gap-3 flex-wrap">
             <span className="text-[12px] text-brand-muted tracking-wide">Popular:</span>
@@ -151,17 +145,15 @@ export default function SearchPage() {
         )}
       </div>
 
-      {/* Results Section */}
+      {/* Results */}
       <div className="px-10 py-10">
 
-        {/* Loading */}
         {loading && (
           <div className="flex items-center justify-center py-20">
             <Loader2 size={32} className="text-brand-primary animate-spin" />
           </div>
         )}
 
-        {/* Results */}
         {!loading && searched && (
           <>
             <p className="text-[13px] text-brand-muted mb-8">
@@ -178,15 +170,8 @@ export default function SearchPage() {
                   const imgSrc = getProductImage(product.images ?? []);
                   const cat    = product.categories?.[0]?.name ?? "";
                   return (
-                    <Link
-                      key={product.id}
-                      href={`/product/${product.slug}`}
-                      className="group cursor-pointer"
-                    >
-                      <div
-                        className="relative overflow-hidden bg-[#EDE8E2] mb-3"
-                        style={{ aspectRatio: "3/4" }}
-                      >
+                    <Link key={product.id} href={`/product/${product.slug}`} className="group cursor-pointer">
+                      <div className="relative overflow-hidden bg-[#EDE8E2] mb-3" style={{ aspectRatio: "3/4" }}>
                         <Image
                           src={imgSrc}
                           alt={product.name}
@@ -210,7 +195,6 @@ export default function SearchPage() {
                 })}
               </div>
             ) : (
-              /* No results state */
               <div className="text-center py-16">
                 <p className="font-display text-[36px] text-brand-dark leading-none tracking-wide mb-4">
                   NO RESULTS FOUND
@@ -220,22 +204,11 @@ export default function SearchPage() {
                   Try a different search term or browse our categories.
                 </p>
                 <div className="flex gap-4 justify-center flex-wrap">
-                  <button
-                    onClick={clearSearch}
-                    className="btn-ghost"
-                  >
-                    Clear Search
-                  </button>
-                  <Link href="/shop" className="btn-primary">
-                    Browse All Products
-                  </Link>
+                  <button onClick={clearSearch} className="btn-ghost">Clear Search</button>
+                  <Link href="/shop" className="btn-primary">Browse All Products</Link>
                 </div>
-
-                {/* Suggestions */}
                 <div className="mt-10">
-                  <p className="text-[12px] text-brand-muted tracking-widest uppercase mb-4">
-                    Try searching for
-                  </p>
+                  <p className="text-[12px] text-brand-muted tracking-widest uppercase mb-4">Try searching for</p>
                   <div className="flex justify-center gap-3 flex-wrap">
                     {POPULAR.map((term) => (
                       <button
@@ -253,7 +226,6 @@ export default function SearchPage() {
           </>
         )}
 
-        {/* Initial state — not yet searched */}
         {!loading && !searched && (
           <div className="text-center py-16">
             <p className="text-[14px] text-brand-muted">
@@ -263,5 +235,24 @@ export default function SearchPage() {
         )}
       </div>
     </div>
+  );
+}
+
+// ── Page Export ───────────────────────────────────────────
+// Wraps SearchContent in Suspense — required because it uses
+// useSearchParams(), which needs a Suspense boundary during
+// static prerendering at build time. Without this the
+// production build fails even though `npm run dev` works fine.
+export default function SearchPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="bg-brand-bg min-h-screen flex items-center justify-center">
+          <Loader2 size={32} className="text-brand-primary animate-spin" />
+        </div>
+      }
+    >
+      <SearchContent />
+    </Suspense>
   );
 }
