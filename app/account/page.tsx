@@ -7,7 +7,8 @@ import {
   Package, Heart, User, MapPin, LogOut,
   ChevronRight, ShoppingBag, Eye, Loader2
 } from "lucide-react";
-import { formatPrice, getProductImage } from "@/lib/utils";
+import { formatPrice } from "@/lib/utils";
+import { useWishlistStore } from "@/store/wishlistStore";
 
 // ── Types ─────────────────────────────────────────────────
 interface Order {
@@ -18,14 +19,6 @@ interface Order {
   date:   string;
   items:  number;
   image:  string;
-}
-
-interface WishlistItem {
-  id:    number;
-  name:  string;
-  slug:  string;
-  price: string;
-  image: string;
 }
 
 interface Address {
@@ -41,15 +34,9 @@ interface Address {
 
 // ── Fallback Data ─────────────────────────────────────────
 const FALLBACK_ORDERS: Order[] = [
-  { id: 1, number: "1234", status: "completed", total: "5600", date: "2025-06-15", items: 1, image: "https://images.unsplash.com/photo-1556905055-8f358a7a47b2?q=80&w=200&auto=format&fit=crop" },
+  { id: 1, number: "1234", status: "completed",  total: "5600", date: "2025-06-15", items: 1, image: "https://images.unsplash.com/photo-1556905055-8f358a7a47b2?q=80&w=200&auto=format&fit=crop" },
   { id: 2, number: "1180", status: "processing", total: "7600", date: "2025-06-02", items: 2, image: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?q=80&w=200&auto=format&fit=crop" },
-  { id: 3, number: "1092", status: "completed", total: "1500", date: "2025-05-18", items: 1, image: "https://images.unsplash.com/photo-1576871337622-98d48d1cf531?q=80&w=200&auto=format&fit=crop" },
-];
-
-const FALLBACK_WISHLIST: WishlistItem[] = [
-  { id: 4,  name: "Harbor Jacket", slug: "harbor-jacket", price: "8900", image: "https://images.unsplash.com/photo-1551028719-00167b16eac5?q=80&w=400&auto=format&fit=crop" },
-  { id: 6,  name: "Pace Jogger",   slug: "pace-jogger",   price: "4400", image: "https://images.unsplash.com/photo-1602293589930-45821b6d11ce?q=80&w=400&auto=format&fit=crop" },
-  { id: 12, name: "Canvas Tote",   slug: "canvas-tote",   price: "2200", image: "https://images.unsplash.com/photo-1591561954557-26941169b49e?q=80&w=400&auto=format&fit=crop" },
+  { id: 3, number: "1092", status: "completed",  total: "1500", date: "2025-05-18", items: 1, image: "https://images.unsplash.com/photo-1576871337622-98d48d1cf531?q=80&w=200&auto=format&fit=crop" },
 ];
 
 // ── Status Badge ──────────────────────────────────────────
@@ -73,13 +60,21 @@ function StatusBadge({ status }: { status: string }) {
 type Tab = "orders" | "wishlist" | "profile" | "addresses";
 
 export default function AccountPage() {
-  const [activeTab,    setActiveTab]    = useState<Tab>("orders");
-  const [orders,       setOrders]       = useState<Order[]>([]);
-  const [wishlist,     setWishlist]     = useState<WishlistItem[]>(FALLBACK_WISHLIST);
+  const [activeTab,     setActiveTab]     = useState<Tab>("orders");
+  const [orders,        setOrders]        = useState<Order[]>([]);
   const [ordersLoading, setOrdersLoading] = useState(true);
-  const [profileSaved, setProfileSaved] = useState(false);
+  const [mounted,       setMounted]       = useState(false);
+  const [profileSaved,  setProfileSaved]  = useState(false);
   const [passwordSaved, setPasswordSaved] = useState(false);
   const [passwordError, setPasswordError] = useState("");
+
+  // ── Wishlist from the global store ────────────────────
+  // IMPORTANT: this reads directly from the same store
+  // the product page heart button writes to.
+  const wishlistItems = useWishlistStore((s) => s.items);
+  const removeFromWishlistStore = useWishlistStore((s) => s.removeItem);
+
+  useEffect(() => { setMounted(true); }, []);
 
   // ── Profile State ─────────────────────────────────────
   const [profile, setProfile] = useState({
@@ -152,7 +147,6 @@ export default function AccountPage() {
 
   // ── Save Profile ──────────────────────────────────────
   async function saveProfile() {
-    // In Phase 3 this will call WooCommerce customer update API
     setProfileSaved(true);
     setTimeout(() => setProfileSaved(false), 2500);
   }
@@ -179,12 +173,12 @@ export default function AccountPage() {
 
   // ── Remove from Wishlist ──────────────────────────────
   function removeFromWishlist(id: number) {
-    setWishlist((prev) => prev.filter((item) => item.id !== id));
+    removeFromWishlistStore(id);
   }
 
   const SIDEBAR_LINKS: { id: Tab; label: string; icon: React.ReactNode; badge?: number }[] = [
     { id: "orders",    label: "My Orders",  icon: <Package size={16} />, badge: orders.length },
-    { id: "wishlist",  label: "Wishlist",   icon: <Heart size={16} />,   badge: wishlist.length },
+    { id: "wishlist",  label: "Wishlist",   icon: <Heart size={16} />,   badge: mounted ? wishlistItems.length : 0 },
     { id: "profile",   label: "My Profile", icon: <User size={16} />   },
     { id: "addresses", label: "Addresses",  icon: <MapPin size={16} />  },
   ];
@@ -303,7 +297,11 @@ export default function AccountPage() {
                 WISHLIST
               </h2>
 
-              {wishlist.length === 0 ? (
+              {!mounted ? (
+                <div className="flex items-center justify-center py-20">
+                  <Loader2 size={32} className="text-brand-primary animate-spin" />
+                </div>
+              ) : wishlistItems.length === 0 ? (
                 <div className="text-center py-20">
                   <Heart size={40} className="text-brand-border mx-auto mb-4" strokeWidth={1} />
                   <p className="text-[14px] text-brand-muted mb-6">Your wishlist is empty.</p>
@@ -311,7 +309,7 @@ export default function AccountPage() {
                 </div>
               ) : (
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-5">
-                  {wishlist.map((item) => (
+                  {wishlistItems.map((item) => (
                     <div key={item.id} className="group relative">
                       <button
                         onClick={() => removeFromWishlist(item.id)}
@@ -349,84 +347,37 @@ export default function AccountPage() {
                 MY PROFILE
               </h2>
 
-              {/* Personal Info */}
               <div className="bg-white border border-brand-border p-7 max-w-lg mb-5">
                 <h3 className="font-display text-[22px] text-brand-dark leading-none tracking-wide mb-6">
                   PERSONAL INFORMATION
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-5">
-                  <ProfileField
-                    label="First Name"
-                    value={profile.firstName}
-                    onChange={(v) => setProfile((p) => ({ ...p, firstName: v }))}
-                  />
-                  <ProfileField
-                    label="Last Name"
-                    value={profile.lastName}
-                    onChange={(v) => setProfile((p) => ({ ...p, lastName: v }))}
-                  />
+                  <ProfileField label="First Name" value={profile.firstName} onChange={(v) => setProfile((p) => ({ ...p, firstName: v }))} />
+                  <ProfileField label="Last Name"  value={profile.lastName}  onChange={(v) => setProfile((p) => ({ ...p, lastName:  v }))} />
                 </div>
                 <div className="mb-5">
-                  <ProfileField
-                    label="Email Address"
-                    type="email"
-                    value={profile.email}
-                    onChange={(v) => setProfile((p) => ({ ...p, email: v }))}
-                  />
+                  <ProfileField label="Email Address" type="email" value={profile.email} onChange={(v) => setProfile((p) => ({ ...p, email: v }))} />
                 </div>
                 <div className="mb-8">
-                  <ProfileField
-                    label="Phone Number"
-                    type="tel"
-                    value={profile.phone}
-                    onChange={(v) => setProfile((p) => ({ ...p, phone: v }))}
-                  />
+                  <ProfileField label="Phone Number" type="tel" value={profile.phone} onChange={(v) => setProfile((p) => ({ ...p, phone: v }))} />
                 </div>
-                <button
-                  onClick={saveProfile}
-                  className={`btn-primary transition-all ${profileSaved ? "bg-green-700" : ""}`}
-                >
+                <button onClick={saveProfile} className={`btn-primary transition-all ${profileSaved ? "bg-green-700" : ""}`}>
                   {profileSaved ? "Saved ✓" : "Save Changes"}
                 </button>
               </div>
 
-              {/* Change Password */}
               <div className="bg-white border border-brand-border p-7 max-w-lg">
                 <h3 className="font-display text-[22px] text-brand-dark leading-none tracking-wide mb-6">
                   CHANGE PASSWORD
                 </h3>
                 <div className="flex flex-col gap-5 mb-2">
-                  <ProfileField
-                    label="Current Password"
-                    type="password"
-                    value={profile.currentPassword}
-                    onChange={(v) => setProfile((p) => ({ ...p, currentPassword: v }))}
-                    placeholder="Enter current password"
-                  />
-                  <ProfileField
-                    label="New Password"
-                    type="password"
-                    value={profile.newPassword}
-                    onChange={(v) => setProfile((p) => ({ ...p, newPassword: v }))}
-                    placeholder="Min. 8 characters"
-                  />
-                  <ProfileField
-                    label="Confirm New Password"
-                    type="password"
-                    value={profile.confirmPassword}
-                    onChange={(v) => setProfile((p) => ({ ...p, confirmPassword: v }))}
-                    placeholder="Repeat new password"
-                  />
+                  <ProfileField label="Current Password" type="password" value={profile.currentPassword} onChange={(v) => setProfile((p) => ({ ...p, currentPassword: v }))} placeholder="Enter current password" />
+                  <ProfileField label="New Password"     type="password" value={profile.newPassword}     onChange={(v) => setProfile((p) => ({ ...p, newPassword: v }))}     placeholder="Min. 8 characters" />
+                  <ProfileField label="Confirm New Password" type="password" value={profile.confirmPassword} onChange={(v) => setProfile((p) => ({ ...p, confirmPassword: v }))} placeholder="Repeat new password" />
                 </div>
-                {passwordError && (
-                  <p className="text-[12px] text-red-500 mb-4">{passwordError}</p>
-                )}
-                {passwordSaved && (
-                  <p className="text-[12px] text-green-600 mb-4">Password updated successfully ✓</p>
-                )}
-                <button onClick={changePassword} className="btn-dark mt-2">
-                  Update Password
-                </button>
+                {passwordError && <p className="text-[12px] text-red-500 mb-4">{passwordError}</p>}
+                {passwordSaved && <p className="text-[12px] text-green-600 mb-4">Password updated successfully ✓</p>}
+                <button onClick={changePassword} className="btn-dark mt-2">Update Password</button>
               </div>
             </div>
           )}
@@ -439,7 +390,6 @@ export default function AccountPage() {
               </h2>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                {/* Default Address */}
                 <div className="bg-white border-2 border-brand-dark p-6 relative">
                   <span className="absolute top-3 right-3 text-[10px] font-semibold tracking-widest uppercase bg-brand-dark text-white px-2 py-0.5">
                     Default
@@ -448,47 +398,20 @@ export default function AccountPage() {
                     {address.first_name} {address.last_name}
                   </p>
                   <div className="flex flex-col gap-1">
-                    <ProfileField
-                      label="Address Line 1"
-                      value={address.address_1}
-                      onChange={(v) => setAddress((a) => ({ ...a, address_1: v }))}
-                    />
-                    <ProfileField
-                      label="Address Line 2"
-                      value={address.address_2}
-                      onChange={(v) => setAddress((a) => ({ ...a, address_2: v }))}
-                      placeholder="Optional"
-                    />
+                    <ProfileField label="Address Line 1" value={address.address_1} onChange={(v) => setAddress((a) => ({ ...a, address_1: v }))} />
+                    <ProfileField label="Address Line 2" value={address.address_2} onChange={(v) => setAddress((a) => ({ ...a, address_2: v }))} placeholder="Optional" />
                     <div className="grid grid-cols-2 gap-3">
-                      <ProfileField
-                        label="City"
-                        value={address.city}
-                        onChange={(v) => setAddress((a) => ({ ...a, city: v }))}
-                      />
-                      <ProfileField
-                        label="County"
-                        value={address.state}
-                        onChange={(v) => setAddress((a) => ({ ...a, state: v }))}
-                      />
+                      <ProfileField label="City"   value={address.city}  onChange={(v) => setAddress((a) => ({ ...a, city:  v }))} />
+                      <ProfileField label="County" value={address.state} onChange={(v) => setAddress((a) => ({ ...a, state: v }))} />
                     </div>
-                    <ProfileField
-                      label="Phone"
-                      type="tel"
-                      value={address.phone}
-                      onChange={(v) => setAddress((a) => ({ ...a, phone: v }))}
-                    />
+                    <ProfileField label="Phone" type="tel" value={address.phone} onChange={(v) => setAddress((a) => ({ ...a, phone: v }))} />
                   </div>
-                  <button className="btn-primary mt-5 text-[11px] py-2.5 px-5">
-                    Save Address
-                  </button>
+                  <button className="btn-primary mt-5 text-[11px] py-2.5 px-5">Save Address</button>
                 </div>
 
-                {/* Add New Address */}
                 <button className="bg-white border-2 border-dashed border-brand-border p-6 flex flex-col items-center justify-center gap-3 text-brand-muted hover:border-brand-primary hover:text-brand-primary transition-all min-h-[160px]">
                   <span className="text-3xl leading-none">+</span>
-                  <span className="text-[12px] font-medium tracking-wide uppercase">
-                    Add New Address
-                  </span>
+                  <span className="text-[12px] font-medium tracking-wide uppercase">Add New Address</span>
                 </button>
               </div>
             </div>
