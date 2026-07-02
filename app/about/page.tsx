@@ -24,11 +24,12 @@ export default function AboutPage() {
               MOVERS
             </span>
           </h1>
-          <p className="text-[15px] font-light leading-relaxed text-brand-muted max-w-[420px]">
-            Evolve was born from a simple idea — that clothing should move
-            with you, not against you. We create premium streetwear for East
-            Africa&apos;s next generation of doers, dreamers and leaders.
-          </p>
+            <p className="text-[15px] font-light leading-relaxed text-brand-muted max-w-[420px]">
+              The lifestyle and merchandise brand of Evolution Nexus — created
+              to inspire intentional growth and purposeful living.
+              <br /><br />
+              <span className="font-medium text-brand-primary">Become. Everyday.</span>
+            </p>
         </div>
         <div className="relative min-h-[400px]">
           <Image
@@ -50,11 +51,12 @@ export default function AboutPage() {
             MORE THAN CLOTHING
           </h2>
           <p className="text-[16px] font-light leading-relaxed text-brand-muted">
-            We believe what you wear is a statement of who you are and where
-            you are going. Every Evolve piece is crafted with intention —
-            premium materials, considered design, and a commitment to
-            quality that lasts. We are not just selling clothes. We are
-            building a movement for East Africa&apos;s next generation.
+            EVOLVE is the lifestyle and merchandise brand of Evolution Nexus,
+            created to inspire intentional growth and purposeful living.
+            Every product is a reminder that becoming is a daily choice.
+            We don't just make merchandise — we create symbols of
+            transformation for people committed to becoming the best version
+            of themselves.
           </p>
         </div>
       </section>

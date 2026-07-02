@@ -35,9 +35,6 @@ export default function ContactPage() {
     e.preventDefault();
     if (!validate()) return;
     setLoading(true);
-
-    // Simulate sending — in Phase 3 this will call
-    // a Resend API route to send the email
     await new Promise((res) => setTimeout(res, 1500));
     setSubmitted(true);
     setLoading(false);
@@ -69,7 +66,6 @@ export default function ContactPage() {
         {/* Left: Contact Form */}
         <div>
           {submitted ? (
-            /* Success State */
             <div className="flex flex-col items-start py-10">
               <CheckCircle size={52} className="text-green-600 mb-6" strokeWidth={1.5} />
               <h2 className="font-display text-[40px] text-brand-dark leading-none tracking-wide mb-3">
@@ -98,14 +94,13 @@ export default function ContactPage() {
                 SEND A MESSAGE
               </h2>
 
-              {/* Name + Email */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <Field
                   label="Your Name"
                   value={form.name}
                   onChange={(v) => updateForm("name", v)}
                   error={errors.name}
-                  placeholder="Mark Ciira"
+                  placeholder="Your full name"
                 />
                 <Field
                   label="Email Address"
@@ -113,11 +108,10 @@ export default function ContactPage() {
                   value={form.email}
                   onChange={(v) => updateForm("email", v)}
                   error={errors.email}
-                  placeholder="mark@example.com"
+                  placeholder="your@email.com"
                 />
               </div>
 
-              {/* Subject */}
               <div>
                 <label className="block text-[11px] font-semibold tracking-widest uppercase text-brand-text mb-2">
                   Subject
@@ -126,15 +120,14 @@ export default function ContactPage() {
                   value={form.subject}
                   onChange={(e) => updateForm("subject", e.target.value)}
                   className={`w-full px-4 py-3 border text-[14px] text-brand-text bg-white outline-none transition-colors ${
-                    errors.subject
-                      ? "border-red-400"
-                      : "border-brand-border focus:border-brand-primary"
+                    errors.subject ? "border-red-400" : "border-brand-border focus:border-brand-primary"
                   }`}
                 >
                   <option value="">Select a topic</option>
                   <option value="order">Order Enquiry</option>
                   <option value="returns">Returns & Exchanges</option>
                   <option value="wholesale">Wholesale / Bulk Orders</option>
+                  <option value="books">Book Orders</option>
                   <option value="product">Product Question</option>
                   <option value="other">Other</option>
                 </select>
@@ -143,7 +136,6 @@ export default function ContactPage() {
                 )}
               </div>
 
-              {/* Message */}
               <div>
                 <label className="block text-[11px] font-semibold tracking-widest uppercase text-brand-text mb-2">
                   Message
@@ -154,9 +146,7 @@ export default function ContactPage() {
                   placeholder="Tell us how we can help..."
                   rows={6}
                   className={`w-full px-4 py-3 border text-[14px] text-brand-text bg-white outline-none transition-colors resize-none ${
-                    errors.message
-                      ? "border-red-400"
-                      : "border-brand-border focus:border-brand-primary"
+                    errors.message ? "border-red-400" : "border-brand-border focus:border-brand-primary"
                   }`}
                 />
                 {errors.message && (
@@ -167,9 +157,7 @@ export default function ContactPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className={`btn-primary self-start transition-all ${
-                  loading ? "opacity-60 cursor-not-allowed" : ""
-                }`}
+                className={`btn-primary self-start transition-all ${loading ? "opacity-60 cursor-not-allowed" : ""}`}
               >
                 {loading ? "Sending..." : "Send Message"}
               </button>
@@ -184,24 +172,23 @@ export default function ContactPage() {
             <h3 className="font-display text-[24px] text-brand-dark leading-none tracking-wide mb-6">
               GET IN TOUCH
             </h3>
-
             <div className="flex flex-col gap-5">
               <ContactItem
                 icon={<Mail size={16} />}
                 label="Email"
-                value="hello@evolveke.com"
-                href="mailto:hello@evolveke.com"
+                value="Evolutionnexus26@gmail.com"
+                href="mailto:Evolutionnexus26@gmail.com"
               />
               <ContactItem
                 icon={<Phone size={16} />}
                 label="Phone / WhatsApp"
-                value="+254 700 000 000"
-                href="https://wa.me/254700000000"
+                value="0141 437239"
+                href="https://wa.me/2540141437239"
               />
               <ContactItem
                 icon={<MapPin size={16} />}
                 label="Location"
-                value="Westlands, Nairobi, Kenya"
+                value="Nairobi, Kenya"
               />
               <ContactItem
                 icon={<Clock size={16} />}
@@ -216,11 +203,13 @@ export default function ContactPage() {
             <h3 className="font-display text-[24px] text-brand-dark leading-none tracking-wide mb-6">
               FOLLOW US
             </h3>
-            <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-1">
               {[
-                { label: "Instagram",  href: "https://instagram.com", handle: "@evolveke"     },
-                { label: "TikTok",     href: "https://tiktok.com",    handle: "@evolveke"     },
-                { label: "WhatsApp",   href: "https://wa.me",         handle: "Chat with us"  },
+                { label: "Instagram", href: "https://instagram.com/evolutionnexus", handle: "@Evolution Nexus" },
+                { label: "TikTok",    href: "https://tiktok.com/@evolutionnexus",   handle: "@Evolution Nexus" },
+                { label: "Facebook",  href: "https://facebook.com/evolutionnexus",  handle: "Evolution Nexus"  },
+                { label: "YouTube",   href: "https://youtube.com/@evolutionnexus",  handle: "Evolution Nexus"  },
+                { label: "WhatsApp",  href: "https://wa.me/2540141437239",          handle: "Chat with us"     },
               ].map((social) => (
                 <a
                   key={social.label}
@@ -251,10 +240,10 @@ export default function ContactPage() {
               to hear from you.
             </p>
             <a
-              href="mailto:wholesale@evolveke.com"
+              href="mailto:Evolutionnexus26@gmail.com"
               className="text-[12px] font-semibold tracking-widest uppercase text-brand-accent hover:text-white transition-colors"
             >
-              wholesale@evolveke.com →
+              Evolutionnexus26@gmail.com →
             </a>
           </div>
 
@@ -264,7 +253,6 @@ export default function ContactPage() {
   );
 }
 
-// ── Reusable Components ───────────────────────────────────
 function Field({
   label, value, onChange, error, placeholder, type = "text",
 }: {
@@ -282,9 +270,7 @@ function Field({
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         className={`w-full px-4 py-3 border text-[14px] text-brand-text bg-white outline-none transition-colors placeholder:text-brand-muted ${
-          error
-            ? "border-red-400 focus:border-red-400"
-            : "border-brand-border focus:border-brand-primary"
+          error ? "border-red-400 focus:border-red-400" : "border-brand-border focus:border-brand-primary"
         }`}
       />
       {error && <p className="text-[11px] text-red-500 mt-1">{error}</p>}

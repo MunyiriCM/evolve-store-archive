@@ -8,12 +8,12 @@ import { useCartStore } from "@/store/cartStore";
 import { useWishlistStore } from "@/store/wishlistStore";
 
 const NAV_LINKS = [
-  { label: "Men",         href: "/shop?category=men"         },
-  { label: "Women",       href: "/shop?category=women"       },
-  { label: "Kids",        href: "/shop?category=kids"        },
-  { label: "Sportswear",  href: "/shop?category=sportswear"  },
-  { label: "Accessories", href: "/shop?category=accessories" },
-  { label: "Sale",        href: "/shop?tag=sale"             },
+  { label: "Men",              href: "/shop?category=men"         },
+  { label: "Women",            href: "/shop?category=women"       },
+  { label: "Kids",             href: "/shop?category=kids"        },
+  { label: "Sportswear",       href: "/shop?category=sportswear"  },
+  { label: "Accessories",      href: "/shop?category=accessories" },
+  { label: "Other Products",   href: "/other-products"            },
 ];
 
 export default function Navbar() {
