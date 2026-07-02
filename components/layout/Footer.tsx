@@ -20,7 +20,7 @@ const HELP_LINKS = [
 const COMPANY_LINKS = [
   { label: "About Evolve", href: "/about" },
   { label: "Wholesale", href: "/wholesale" },
-  { label: "Affiliate Programme", href: "/affiliates" },
+  { label: "Other Products", href: "/other-products" },
   { label: "Privacy Policy", href: "/privacy" },
   { label: "Terms & Conditions", href: "/terms" },
 ];

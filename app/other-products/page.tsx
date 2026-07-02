@@ -75,12 +75,12 @@ export default function OtherProductsPage() {
                 <div className="relative overflow-hidden bg-[#EDE8E2] shadow-xl max-w-sm mx-auto"
                      style={{ aspectRatio: "3/4" }}>
                   <Image
-                    src={book.fallback}
+                    src={book.cover}
                     alt={book.title}
                     fill
                     className="object-cover"
                     priority={index === 0}
-                  />
+                    />
                   {/* Tag */}
                   <span className={`product-tag ${book.tag === "Bestseller" ? "bg-brand-dark" : "bg-brand-primary"}`}>
                     {book.tag}
