@@ -183,7 +183,7 @@ export default function ContactPage() {
                 icon={<Phone size={16} />}
                 label="Phone / WhatsApp"
                 value="0141 437239"
-                href="https://wa.me/2540141437239"
+                href="https://wa.me/254141437239"
               />
               <ContactItem
                 icon={<MapPin size={16} />}
