@@ -72,7 +72,7 @@ export default function Footer() {
           </p>
           <div className="flex gap-4 mt-6">
             <a
-              href="https://instagram.com"
+              href="https://www.instagram.com/evolutionnexuske/"
               target="_blank"
               rel="noopener noreferrer"
               className="text-white/40 hover:text-brand-primary transition-colors text-[12px] tracking-widest uppercase"
@@ -80,7 +80,7 @@ export default function Footer() {
               IG
             </a>
             <a
-              href="https://tiktok.com"
+              href="https://www.tiktok.com/@evolutionnexus"
               target="_blank"
               rel="noopener noreferrer"
               className="text-white/40 hover:text-brand-primary transition-colors text-[12px] tracking-widest uppercase"
@@ -88,12 +88,29 @@ export default function Footer() {
               TK
             </a>
             <a
-              href="https://wa.me"
+              href="https://wa.me/254141437239"
               target="_blank"
               rel="noopener noreferrer"
               className="text-white/40 hover:text-brand-primary transition-colors text-[12px] tracking-widest uppercase"
             >
               WA
+            </a>
+
+           <a
+              href="https://www.youtube.com/@Evolutionnexuske"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-white/40 hover:text-brand-primary transition-colors text-[12px] tracking-widest uppercase"
+            >
+              YT
+            </a>
+            <a
+              href="https://web.facebook.com/evolution.nexus/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-white/40 hover:text-brand-primary transition-colors text-[12px] tracking-widest uppercase"
+            >
+              FB
             </a>
           </div>
         </div>

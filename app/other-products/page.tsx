@@ -128,7 +128,7 @@ export default function OtherProductsPage() {
                 {/* CTA Buttons */}
                 <div className="flex gap-3 flex-wrap">
                   <a
-                    href={`https://wa.me/2540141437239?text=Hi, I would like to order: ${encodeURIComponent(book.title)} (${formatPrice(book.price)})`}
+                    href={`https://wa.me/254141437239?text=Hi, I would like to order: ${encodeURIComponent(book.title)} (${formatPrice(book.price)})`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="btn-primary"
@@ -170,7 +170,7 @@ export default function OtherProductsPage() {
           </p>
           <div className="flex gap-4 justify-center flex-wrap">
             <a
-              href="https://instagram.com/evolutionnexus"
+              href="https://www.instagram.com/evolutionnexuske/"
               target="_blank"
               rel="noopener noreferrer"
               className="text-[12px] font-semibold tracking-widest uppercase text-brand-accent hover:text-white transition-colors"
@@ -178,7 +178,7 @@ export default function OtherProductsPage() {
               Instagram →
             </a>
             <a
-              href="https://tiktok.com/@evolutionnexus"
+              href="https://www.tiktok.com/@evolutionnexus"
               target="_blank"
               rel="noopener noreferrer"
               className="text-[12px] font-semibold tracking-widest uppercase text-brand-accent hover:text-white transition-colors"
@@ -186,12 +186,20 @@ export default function OtherProductsPage() {
               TikTok →
             </a>
             <a
-              href="https://youtube.com/@evolutionnexus"
+              href="https://www.youtube.com/@Evolutionnexuske"
               target="_blank"
               rel="noopener noreferrer"
               className="text-[12px] font-semibold tracking-widest uppercase text-brand-accent hover:text-white transition-colors"
             >
               YouTube →
+            </a>
+            <a
+              href="https://web.facebook.com/evolution.nexus/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[12px] font-semibold tracking-widest uppercase text-brand-accent hover:text-white transition-colors"
+            >
+              Facebook →
             </a>
           </div>
         </div>
@@ -207,7 +215,7 @@ export default function OtherProductsPage() {
         </p>
         <div className="flex gap-4 justify-center flex-wrap">
           <a
-            href="https://wa.me/2540141437239"
+            href="https://wa.me/254141437239"
             target="_blank"
             rel="noopener noreferrer"
             className="btn-primary"
