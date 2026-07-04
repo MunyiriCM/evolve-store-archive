@@ -194,7 +194,7 @@ export default function OtherProductsPage() {
               YouTube →
             </a>
             <a
-              href="https://web.facebook.com/evolution.nexus/"
+              href="https://www.facebook.com/share/1DNTetKWnp/?mibextid=wwXIfr"
               target="_blank"
               rel="noopener noreferrer"
               className="text-[12px] font-semibold tracking-widest uppercase text-brand-accent hover:text-white transition-colors"

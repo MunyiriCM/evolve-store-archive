@@ -207,7 +207,7 @@ export default function ContactPage() {
               {[
                 { label: "Instagram", href: "https://www.instagram.com/evolutionnexuske/", handle: "@Evolution Nexus" },
                 { label: "TikTok",    href: "https://www.tiktok.com/@evolutionnexus",   handle: "@Evolution Nexus" },
-                { label: "Facebook",  href: "https://web.facebook.com/evolution.nexus/",  handle: "Evolution Nexus"  },
+                { label: "Facebook",  href: "https://www.facebook.com/share/1DNTetKWnp/?mibextid=wwXIfr",  handle: "Evolution Nexus"  },
                 { label: "YouTube",   href: "https://www.youtube.com/@Evolutionnexuske",  handle: "Evolution Nexus"  },
                 { label: "WhatsApp",  href: "https://wa.me/254141437239",          handle: "Chat with us"     },
               ].map((social) => (

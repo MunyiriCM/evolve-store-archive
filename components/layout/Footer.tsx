@@ -105,7 +105,7 @@ export default function Footer() {
               YT
             </a>
             <a
-              href="https://web.facebook.com/evolution.nexus/"
+              href="https://www.facebook.com/share/1DNTetKWnp/?mibextid=wwXIfr"
               target="_blank"
               rel="noopener noreferrer"
               className="text-white/40 hover:text-brand-primary transition-colors text-[12px] tracking-widest uppercase"
