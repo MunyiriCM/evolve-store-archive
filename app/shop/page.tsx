@@ -1,110 +1,93 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useMemo } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { SlidersHorizontal, X } from "lucide-react";
-import { formatPrice, getProductImage } from "@/lib/utils";
-import type { WCProduct, WCCategory } from "@/types/woocommerce";
-
-// ── Fallback Data ─────────────────────────────────────────
-const FALLBACK_PRODUCTS: Partial<WCProduct>[] = [
-  { id: 1,  name: "Field Tee",      slug: "field-tee",      price: "2800", categories: [{ id:1, name:"Tops",        slug:"tops"        }], tags: [{ id:1, name:"New",         slug:"new"         }], images: [{ id:1, src:"https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?q=80&w=600&auto=format&fit=crop", name:"", alt:"Field Tee"      }] },
-  { id: 2,  name: "Ridge Crewneck", slug: "ridge-crewneck", price: "4200", categories: [{ id:1, name:"Tops",        slug:"tops"        }], tags: [],                                                                                                                                                                                                  images: [{ id:2, src:"https://images.unsplash.com/photo-1556821840-3a63f95609a7?q=80&w=600&auto=format&fit=crop", name:"", alt:"Ridge Crewneck" }] },
-  { id: 3,  name: "Drift Hoodie",   slug: "drift-hoodie",   price: "5600", categories: [{ id:2, name:"Outerwear",   slug:"outerwear"   }], tags: [{ id:2, name:"Best Seller",  slug:"best-seller" }], images: [{ id:3, src:"https://images.unsplash.com/photo-1556905055-8f358a7a47b2?q=80&w=600&auto=format&fit=crop", name:"", alt:"Drift Hoodie"    }] },
-  { id: 4,  name: "Harbor Jacket",  slug: "harbor-jacket",  price: "8900", categories: [{ id:2, name:"Outerwear",   slug:"outerwear"   }], tags: [],                                                                                                                                                                                                  images: [{ id:4, src:"https://images.unsplash.com/photo-1551028719-00167b16eac5?q=80&w=600&auto=format&fit=crop", name:"", alt:"Harbor Jacket"  }] },
-  { id: 5,  name: "Switch Cargo",   slug: "switch-cargo",   price: "5100", categories: [{ id:3, name:"Bottoms",     slug:"bottoms"     }], tags: [{ id:1, name:"New",         slug:"new"         }], images: [{ id:5, src:"https://images.unsplash.com/photo-1473966968600-fa801b869a1a?q=80&w=600&auto=format&fit=crop", name:"", alt:"Switch Cargo"   }] },
-  { id: 6,  name: "Pace Jogger",    slug: "pace-jogger",    price: "4400", categories: [{ id:3, name:"Bottoms",     slug:"bottoms"     }], tags: [],                                                                                                                                                                                                  images: [{ id:6, src:"https://images.unsplash.com/photo-1602293589930-45821b6d11ce?q=80&w=600&auto=format&fit=crop", name:"", alt:"Pace Jogger"    }] },
-  { id: 7,  name: "Anchor Cap",     slug: "anchor-cap",     price: "1800", categories: [{ id:4, name:"Accessories", slug:"accessories" }], tags: [],                                                                                                                                                                                                  images: [{ id:7, src:"https://images.unsplash.com/photo-1521369909029-2afed882baee?q=80&w=600&auto=format&fit=crop", name:"", alt:"Anchor Cap"     }] },
-  { id: 8,  name: "Wool Beanie",    slug: "wool-beanie",    price: "1500", categories: [{ id:4, name:"Accessories", slug:"accessories" }], tags: [{ id:2, name:"Best Seller",  slug:"best-seller" }], images: [{ id:8, src:"https://images.unsplash.com/photo-1576871337622-98d48d1cf531?q=80&w=600&auto=format&fit=crop", name:"", alt:"Wool Beanie"    }] },
-  { id: 9,  name: "Surplus Vest",   slug: "surplus-vest",   price: "6200", categories: [{ id:2, name:"Outerwear",   slug:"outerwear"   }], tags: [],                                                                                                                                                                                                  images: [{ id:9, src:"https://images.unsplash.com/photo-1591047139829-d91aecb6caea?q=80&w=600&auto=format&fit=crop", name:"", alt:"Surplus Vest"   }] },
-  { id: 10, name: "Linen Shirt",    slug: "linen-shirt",    price: "3900", categories: [{ id:1, name:"Tops",        slug:"tops"        }], tags: [],                                                                                                                                                                                                  images: [{ id:10,src:"https://images.unsplash.com/photo-1604644401890-0bd678c83788?q=80&w=600&auto=format&fit=crop", name:"", alt:"Linen Shirt"    }] },
-  { id: 11, name: "Trail Shorts",   slug: "trail-shorts",   price: "3100", categories: [{ id:3, name:"Bottoms",     slug:"bottoms"     }], tags: [{ id:1, name:"New",         slug:"new"         }], images: [{ id:11,src:"https://images.unsplash.com/photo-1591195853828-11db59a44f6b?q=80&w=600&auto=format&fit=crop", name:"", alt:"Trail Shorts"   }] },
-  { id: 12, name: "Canvas Tote",    slug: "canvas-tote",    price: "2200", categories: [{ id:4, name:"Accessories", slug:"accessories" }], tags: [],                                                                                                                                                                                                  images: [{ id:12,src:"https://images.unsplash.com/photo-1591561954557-26941169b49e?q=80&w=600&auto=format&fit=crop", name:"", alt:"Canvas Tote"    }] },
-];
-
-const FALLBACK_CATEGORIES: Partial<WCCategory>[] = [
-  { id: 1, name: "Tops",        slug: "tops"        },
-  { id: 2, name: "Outerwear",   slug: "outerwear"   },
-  { id: 3, name: "Bottoms",     slug: "bottoms"     },
-  { id: 4, name: "Accessories", slug: "accessories" },
-];
+import { formatPrice } from "@/lib/utils";
+import { PRODUCTS, CATEGORIES } from "@/lib/products-data";
 
 const SORT_OPTIONS = [
-  { value: "featured",    label: "Featured"           },
-  { value: "date",        label: "Newest First"        },
-  { value: "price",       label: "Price: Low to High"  },
-  { value: "price-desc",  label: "Price: High to Low"  },
-  { value: "title",       label: "Name: A–Z"           },
+  { value: "featured",   label: "Featured"            },
+  { value: "price-asc",  label: "Price: Low to High"  },
+  { value: "price-desc", label: "Price: High to Low"  },
+  { value: "name-asc",   label: "Name: A–Z"           },
+  { value: "newest",     label: "Newest First"         },
 ];
 
+// All colours across the whole catalogue, deduped
+const ALL_COLOURS = Array.from(
+  new Set(PRODUCTS.flatMap((p) => p.colours.map((c) => c.name)))
+).filter((c) => c !== "Set");
+
+const COLOUR_HEX: Record<string, string> = {
+  Black: "#1A1A1A", White: "#F5F5F0", Blue: "#3B5B7C", Red: "#B03030",
+  Grey: "#8A8A85", Orange: "#DF7A26", Pink: "#D98BA8", Green: "#5C7A5C",
+  Cream: "#E8DFC8", Purple: "#7A5C8A",
+};
+
+const ALL_SIZES = ["S", "M", "L", "XL", "XXL"];
+
 export default function ShopPage() {
-  const [products,       setProducts]       = useState<Partial<WCProduct>[]>([]);
-  const [categories,     setCategories]     = useState<Partial<WCCategory>[]>([]);
   const [activeCategory, setActiveCategory] = useState("all");
   const [activeSort,     setActiveSort]     = useState("featured");
+  const [activeColours,  setActiveColours]  = useState<string[]>([]);
+  const [activeSizes,    setActiveSizes]    = useState<string[]>([]);
+  const [priceMin,       setPriceMin]       = useState(0);
+  const [priceMax,       setPriceMax]       = useState(10000);
   const [sidebarOpen,    setSidebarOpen]    = useState(false);
-  const [loading,        setLoading]        = useState(true);
 
-  // ── Fetch products from WooCommerce API ───────────────
-  // Falls back to mock data if API is unavailable
-  const fetchProducts = useCallback(async () => {
-    setLoading(true);
-    try {
-      const params: Record<string, string | number> = {
-        per_page: 24,
-        status:   "publish",
-        orderby:  activeSort === "price-desc" ? "price" : activeSort === "featured" ? "menu_order" : activeSort,
-        order:    activeSort === "price-desc" ? "desc" : "asc",
-      };
+  const products = useMemo(() => {
+    let list = [...PRODUCTS];
 
-      if (activeCategory !== "all") {
-        // Find category id from slug
-        const cat = categories.find((c) => c.slug === activeCategory);
-        if (cat?.id) params.category = cat.id;
-      }
+    if (activeCategory !== "all") {
+      list = list.filter((p) => p.categorySlug === activeCategory);
+    }
 
-      const res = await fetch(
-        `/api/products?${new URLSearchParams(params as Record<string, string>)}`
+    if (activeColours.length > 0) {
+      list = list.filter((p) =>
+        p.colours.some((c) => activeColours.includes(c.name))
       );
-
-      if (!res.ok) throw new Error("API unavailable");
-      const data = await res.json();
-      setProducts(data.length > 0 ? data : FALLBACK_PRODUCTS);
-    } catch {
-      // API not available yet — use fallback data filtered by category
-      let filtered = FALLBACK_PRODUCTS;
-      if (activeCategory !== "all") {
-        filtered = FALLBACK_PRODUCTS.filter((p) =>
-          p.categories?.some((c) => c.slug === activeCategory)
-        );
-      }
-      if (activeSort === "price")      filtered = [...filtered].sort((a, b) => Number(a.price) - Number(b.price));
-      if (activeSort === "price-desc") filtered = [...filtered].sort((a, b) => Number(b.price) - Number(a.price));
-      if (activeSort === "title")      filtered = [...filtered].sort((a, b) => (a.name ?? "").localeCompare(b.name ?? ""));
-      setProducts(filtered);
-    } finally {
-      setLoading(false);
     }
-  }, [activeCategory, activeSort, categories]);
 
-  // ── Fetch categories ──────────────────────────────────
-  useEffect(() => {
-    async function fetchCategories() {
-      try {
-        const res = await fetch("/api/categories");
-        if (!res.ok) throw new Error("API unavailable");
-        const data = await res.json();
-        setCategories(data.length > 0 ? data : FALLBACK_CATEGORIES);
-      } catch {
-        setCategories(FALLBACK_CATEGORIES);
-      }
+    if (activeSizes.length > 0) {
+      list = list.filter((p) =>
+        p.sizes.some((s) => activeSizes.includes(s))
+      );
     }
-    fetchCategories();
-  }, []);
 
-  // Re-fetch products when category or sort changes
-  useEffect(() => { fetchProducts(); }, [fetchProducts]);
+    list = list.filter(
+      (p) => Number(p.price) >= priceMin && Number(p.price) <= priceMax
+    );
+
+    if (activeSort === "price-asc")  list = [...list].sort((a, b) => Number(a.price) - Number(b.price));
+    if (activeSort === "price-desc") list = [...list].sort((a, b) => Number(b.price) - Number(a.price));
+    if (activeSort === "name-asc")   list = [...list].sort((a, b) => a.name.localeCompare(b.name));
+    if (activeSort === "newest")     list = [...list].sort((a) => (a.tag === "New" ? -1 : 1));
+
+    return list;
+  }, [activeCategory, activeSort, activeColours, activeSizes, priceMin, priceMax]);
+
+  function toggleColour(colour: string) {
+    setActiveColours((prev) =>
+      prev.includes(colour) ? prev.filter((c) => c !== colour) : [...prev, colour]
+    );
+  }
+
+  function toggleSize(size: string) {
+    setActiveSizes((prev) =>
+      prev.includes(size) ? prev.filter((s) => s !== size) : [...prev, size]
+    );
+  }
+
+  function clearFilters() {
+    setActiveCategory("all");
+    setActiveSort("featured");
+    setActiveColours([]);
+    setActiveSizes([]);
+    setPriceMin(0);
+    setPriceMax(10000);
+  }
 
   return (
     <div className="bg-brand-bg min-h-screen">
@@ -124,26 +107,15 @@ export default function ShopPage() {
               SHOP ALL
             </h1>
             <p className="text-[13px] text-brand-muted mt-2">
-              {loading ? "Loading..." : `${products.length} products`}
+              {products.length} products
             </p>
           </div>
 
-          {/* Category Tabs */}
           <div className="flex gap-2 flex-wrap">
-            <button
-              onClick={() => setActiveCategory("all")}
-              className={`text-[12px] font-medium tracking-[0.08em] uppercase px-4 py-2 border transition-all ${
-                activeCategory === "all"
-                  ? "bg-brand-dark text-white border-brand-dark"
-                  : "bg-transparent text-brand-muted border-brand-border hover:border-brand-primary hover:text-brand-primary"
-              }`}
-            >
-              All
-            </button>
-            {categories.map((cat) => (
+            {CATEGORIES.map((cat) => (
               <button
-                key={cat.id}
-                onClick={() => setActiveCategory(cat.slug ?? "")}
+                key={cat.slug}
+                onClick={() => setActiveCategory(cat.slug)}
                 className={`text-[12px] font-medium tracking-[0.08em] uppercase px-4 py-2 border transition-all ${
                   activeCategory === cat.slug
                     ? "bg-brand-dark text-white border-brand-dark"
@@ -183,15 +155,15 @@ export default function ShopPage() {
             <div className="flex items-center gap-2">
               <input
                 type="number"
-                placeholder="Min"
-                defaultValue={0}
+                value={priceMin}
+                onChange={(e) => setPriceMin(Number(e.target.value) || 0)}
                 className="w-full px-3 py-2 border border-brand-border bg-white text-[13px] text-brand-text outline-none focus:border-brand-primary transition-colors"
               />
               <span className="text-brand-muted text-[12px]">—</span>
               <input
                 type="number"
-                placeholder="Max"
-                defaultValue={10000}
+                value={priceMax}
+                onChange={(e) => setPriceMax(Number(e.target.value) || 10000)}
                 className="w-full px-3 py-2 border border-brand-border bg-white text-[13px] text-brand-text outline-none focus:border-brand-primary transition-colors"
               />
             </div>
@@ -203,17 +175,15 @@ export default function ShopPage() {
               Colour
             </h3>
             <div className="flex gap-2 flex-wrap">
-              {[
-                { name: "Stone", hex: "#C8BFB0" },
-                { name: "Ink",   hex: "#2C2C3A" },
-                { name: "Clay",  hex: "#C46230" },
-                { name: "Olive", hex: "#5C6040" },
-              ].map((colour) => (
+              {ALL_COLOURS.map((colour) => (
                 <button
-                  key={colour.name}
-                  title={colour.name}
-                  className="w-7 h-7 rounded-full border-2 border-transparent hover:border-brand-dark transition-all"
-                  style={{ backgroundColor: colour.hex }}
+                  key={colour}
+                  title={colour}
+                  onClick={() => toggleColour(colour)}
+                  className={`w-7 h-7 rounded-full border-2 transition-all ${
+                    activeColours.includes(colour) ? "border-brand-dark scale-110" : "border-transparent hover:border-brand-muted"
+                  }`}
+                  style={{ backgroundColor: COLOUR_HEX[colour] ?? "#ccc" }}
                 />
               ))}
             </div>
@@ -225,10 +195,15 @@ export default function ShopPage() {
               Size
             </h3>
             <div className="flex gap-2 flex-wrap">
-              {["XS", "S", "M", "L", "XL"].map((size) => (
+              {ALL_SIZES.map((size) => (
                 <button
                   key={size}
-                  className="w-10 h-10 border border-brand-border text-[11px] font-medium text-brand-muted hover:border-brand-primary hover:text-brand-primary transition-all"
+                  onClick={() => toggleSize(size)}
+                  className={`w-10 h-10 border text-[11px] font-medium transition-all ${
+                    activeSizes.includes(size)
+                      ? "bg-brand-dark text-white border-brand-dark"
+                      : "border-brand-border text-brand-muted hover:border-brand-primary hover:text-brand-primary"
+                  }`}
                 >
                   {size}
                 </button>
@@ -236,16 +211,14 @@ export default function ShopPage() {
             </div>
           </div>
 
-          {/* Clear Filters */}
           <button
-            onClick={() => { setActiveCategory("all"); setActiveSort("featured"); }}
+            onClick={clearFilters}
             className="text-[12px] text-brand-primary underline hover:text-brand-dark transition-colors"
           >
             Clear all filters
           </button>
         </aside>
 
-        {/* Sidebar overlay — mobile */}
         {sidebarOpen && (
           <div
             onClick={() => setSidebarOpen(false)}
@@ -267,7 +240,7 @@ export default function ShopPage() {
                 Filters
               </button>
               <span className="text-[13px] text-brand-muted hidden md:block">
-                {loading ? "Loading..." : `Showing ${products.length} products`}
+                Showing {products.length} products
               </span>
             </div>
 
@@ -282,69 +255,62 @@ export default function ShopPage() {
             </select>
           </div>
 
-          {/* Loading Skeleton */}
-          {loading && (
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-5">
-              {Array.from({ length: 6 }).map((_, i) => (
-                <div key={i} className="animate-pulse">
-                  <div className="bg-brand-border mb-3" style={{ aspectRatio: "3/4" }} />
-                  <div className="h-3 bg-brand-border rounded mb-2 w-1/3" />
-                  <div className="h-4 bg-brand-border rounded mb-2 w-2/3" />
-                  <div className="h-4 bg-brand-border rounded w-1/4" />
-                </div>
-              ))}
-            </div>
-          )}
-
           {/* Product Grid */}
-          {!loading && (
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-5">
-              {products.map((product) => {
-                const tag    = product.tags?.[0]?.name ?? "";
-                const imgSrc = getProductImage(product.images ?? []);
-                return (
-                  <Link
-                    key={product.id}
-                    href={`/product/${product.slug}`}
-                    className="group cursor-pointer"
-                  >
-                    <div className="relative overflow-hidden bg-[#EDE8E2] mb-3" style={{ aspectRatio: "3/4" }}>
-                      <Image
-                        src={imgSrc}
-                        alt={product.name ?? ""}
-                        fill
-                        className="object-cover transition-transform duration-500 group-hover:scale-105"
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-5">
+            {products.map((product) => (
+              <Link
+                key={product.id}
+                href={`/product/${product.slug}`}
+                className="group cursor-pointer"
+              >
+                <div className="relative overflow-hidden bg-[#EDE8E2] mb-3" style={{ aspectRatio: "3/4" }}>
+                  <Image
+                    src={product.colours[0].image}
+                    alt={product.name}
+                    fill
+                    className="object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                  {product.tag && (
+                    <span className={`product-tag ${product.tag === "Best Seller" ? "bg-brand-dark" : "bg-brand-primary"}`}>
+                      {product.tag}
+                    </span>
+                  )}
+                  <div className="absolute bottom-0 left-0 right-0 bg-brand-dark text-white text-center py-3 text-[11px] font-semibold tracking-widest uppercase translate-y-full group-hover:translate-y-0 transition-transform duration-300">
+                    + Add to Cart
+                  </div>
+                </div>
+
+                <p className="text-[11px] text-brand-muted tracking-widest uppercase mb-1">
+                  {product.category}
+                </p>
+                <p className="text-[14px] font-medium text-brand-text mb-1">
+                  {product.name}
+                </p>
+                <div className="flex items-center justify-between">
+                  <p className="text-[15px] font-semibold text-brand-dark">
+                    {formatPrice(product.price)}
+                  </p>
+                  <div className="flex gap-1">
+                    {product.colours.slice(0, 4).map((c) => (
+                      <span
+                        key={c.name}
+                        className="w-3 h-3 rounded-full border border-black/10"
+                        style={{ backgroundColor: c.hex }}
+                        title={c.name}
                       />
-                      {tag && (
-                        <span className={`product-tag ${tag === "Best Seller" ? "bg-brand-dark" : "bg-brand-primary"}`}>
-                          {tag}
-                        </span>
-                      )}
-                      <div className="absolute bottom-0 left-0 right-0 bg-brand-dark text-white text-center py-3 text-[11px] font-semibold tracking-widest uppercase translate-y-full group-hover:translate-y-0 transition-transform duration-300">
-                        + Add to Cart
-                      </div>
-                    </div>
-                    <p className="text-[11px] text-brand-muted tracking-widest uppercase mb-1">
-                      {product.categories?.[0]?.name ?? ""}
-                    </p>
-                    <p className="text-[14px] font-medium text-brand-text mb-1">
-                      {product.name}
-                    </p>
-                    <p className="text-[15px] font-semibold text-brand-dark">
-                      {formatPrice(product.price ?? "0")}
-                    </p>
-                  </Link>
-                );
-              })}
-            </div>
-          )}
+                    ))}
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
 
           {/* Empty State */}
-          {!loading && products.length === 0 && (
+          {products.length === 0 && (
             <div className="text-center py-20">
-              <p className="text-brand-muted text-[14px]">No products found.</p>
+              <p className="text-brand-muted text-[14px]">No products match your filters.</p>
               <button
-                onClick={() => setActiveCategory("all")}
+                onClick={clearFilters}
                 className="mt-4 text-brand-primary text-[12px] underline hover:text-brand-dark transition-colors"
               >
                 Clear filters
