@@ -3,33 +3,26 @@ import Image from "next/image";
 import { formatPrice } from "@/lib/utils";
 import { PRODUCTS } from "@/lib/products-data";
 
-// ── Category display data for the homepage grid ───────────
-// Uses one representative product image per category
 const CATEGORY_DISPLAY = [
-  {
-    name: "Outerwear",
-    slug: "outerwear",
-    image: "/products/classic-hoodie-black.jpg",
-  },
-  {
-    name: "Tops",
-    slug: "tops",
-    image: "/products/classic-tee-black.jpg",
-  },
-  {
-    name: "Bottoms",
-    slug: "bottoms",
-    image: "/products/sweatpants-black.jpg",
-  },
-  {
-    name: "Kids",
-    slug: "kids",
-    image: "/products/kids-set.jpg",
-  },
+  { name: "Outerwear", slug: "outerwear",   image: "/products/classic-hoodie-black.jpg" },
+  { name: "Tops",      slug: "tops",        image: "/products/classic-tee-black.jpg"    },
+  { name: "Bottoms",   slug: "bottoms",     image: "/products/sweatpants-black.jpg"     },
+  { name: "Kids",      slug: "kids",        image: "/products/kids-set.jpg"             },
+];
+
+// ── Hero Collage Images ────────────────────────────────────
+// A mix of colours and product types from the real catalogue
+// to show variety at a glance instead of one static photo
+const HERO_COLLAGE = [
+  { src: "/products/classic-hoodie-black.jpg",       alt: "Classic Hoodie — Black"        },
+  { src: "/products/short-sleeve-hoodie-orange.jpg",  alt: "Short Sleeve Hoodie — Orange"  },
+  { src: "/products/classic-tee-blue.jpg",            alt: "Classic Tee — Blue"            },
+  { src: "/products/sweatpants-red.jpg",              alt: "Classic Sweatpants — Red"      },
+  { src: "/products/waffle-tee-pink.jpg",             alt: "Waffle Tee — Pink"             },
+  { src: "/products/classic-hoodie-white.jpg",        alt: "Classic Hoodie — White"        },
 ];
 
 export default function HomePage() {
-  // Featured products — Best Sellers first, then New, up to 4
   const featured = [
     ...PRODUCTS.filter((p) => p.tag === "Best Seller"),
     ...PRODUCTS.filter((p) => p.tag === "New"),
@@ -69,15 +62,19 @@ export default function HomePage() {
           </div>
         </div>
 
-        <div className="relative min-h-[50vw] md:min-h-0">
-          <Image
-            src="/products/classic-hoodie-black.jpg"
-            alt="Evolve — new season collection"
-            fill
-            className="object-cover"
-            priority
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-brand-bg via-transparent to-transparent hidden md:block" />
+        {/* Product Collage — 2x3 grid of real product photos */}
+        <div className="relative min-h-[50vw] md:min-h-0 grid grid-cols-3 grid-rows-2 gap-1 p-1 bg-brand-border">
+          {HERO_COLLAGE.map((img, i) => (
+            <div key={i} className="relative overflow-hidden">
+              <Image
+                src={img.src}
+                alt={img.alt}
+                fill
+                className="object-cover"
+                priority={i < 3}
+              />
+            </div>
+          ))}
         </div>
       </section>
 
@@ -145,18 +142,15 @@ export default function HomePage() {
                   fill
                   className="object-cover transition-transform duration-500 group-hover:scale-105"
                 />
-
                 {product.tag && (
                   <span className={`product-tag ${product.tag === "Best Seller" ? "bg-brand-dark" : "bg-brand-primary"}`}>
                     {product.tag}
                   </span>
                 )}
-
                 <div className="absolute bottom-0 left-0 right-0 bg-brand-dark text-white text-center py-3 text-[11px] font-semibold tracking-widest uppercase translate-y-full group-hover:translate-y-0 transition-transform duration-300">
                   + Add to Cart
                 </div>
               </div>
-
               <p className="text-[11px] text-brand-muted tracking-widest uppercase mb-1">
                 {product.category}
               </p>

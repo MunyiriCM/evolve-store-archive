@@ -1,6 +1,18 @@
 import Link from "next/link";
 import Image from "next/image";
 
+// ── Hero Collage Images ────────────────────────────────────
+// Different products/colours than the homepage collage
+// for visual variety between pages
+const HERO_COLLAGE = [
+  { src: "/products/short-sleeve-hoodie-green.jpg", alt: "Short Sleeve Hoodie — Green" },
+  { src: "/products/classic-tee-purple.jpg",         alt: "Classic Tee — Purple"        },
+  { src: "/products/sweatpants-grey.jpg",             alt: "Classic Sweatpants — Grey"   },
+  { src: "/products/waffle-tee-white.jpg",            alt: "Waffle Tee — White"          },
+  { src: "/products/polo-red.jpg",                    alt: "Classic Polo — Red"          },
+  { src: "/products/classic-hoodie-blue.jpg",         alt: "Classic Hoodie — Blue"       },
+];
+
 export default function AboutPage() {
   return (
     <div className="bg-brand-bg min-h-screen">
@@ -24,22 +36,28 @@ export default function AboutPage() {
               MOVERS
             </span>
           </h1>
-            <p className="text-[15px] font-light leading-relaxed text-brand-muted max-w-[420px]">
-              The lifestyle and merchandise brand of Evolution Nexus — created
-              to inspire intentional growth and purposeful living.
-              <br /><br />
-              <span className="font-medium text-brand-primary">Become. Everyday.</span>
-            </p>
+          <p className="text-[15px] font-light leading-relaxed text-brand-muted max-w-[420px] mb-2">
+            The lifestyle and merchandise brand of Evolution Nexus — created
+            to inspire intentional growth and purposeful living.
+          </p>
+          <p className="font-medium text-brand-primary text-[15px]">
+            Become. Everyday.
+          </p>
         </div>
-        <div className="relative min-h-[400px]">
-          <Image
-            src="https://images.unsplash.com/photo-1556905055-8f358a7a47b2?q=80&w=900&auto=format&fit=crop"
-            alt="Evolve — our story"
-            fill
-            className="object-cover"
-            priority
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-brand-bg via-transparent to-transparent hidden md:block" />
+
+        {/* Product Collage — 2x3 grid */}
+        <div className="relative min-h-[400px] grid grid-cols-3 grid-rows-2 gap-1 p-1 bg-brand-border">
+          {HERO_COLLAGE.map((img, i) => (
+            <div key={i} className="relative overflow-hidden">
+              <Image
+                src={img.src}
+                alt={img.alt}
+                fill
+                className="object-cover"
+                priority={i < 3}
+              />
+            </div>
+          ))}
         </div>
       </section>
 
@@ -54,7 +72,7 @@ export default function AboutPage() {
             EVOLVE is the lifestyle and merchandise brand of Evolution Nexus,
             created to inspire intentional growth and purposeful living.
             Every product is a reminder that becoming is a daily choice.
-            We don't just make merchandise — we create symbols of
+            We don&apos;t just make merchandise — we create symbols of
             transformation for people committed to becoming the best version
             of themselves.
           </p>

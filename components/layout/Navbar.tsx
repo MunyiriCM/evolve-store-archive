@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Search, Heart, User, ShoppingBag, Menu, X } from "lucide-react";
 import { useCartStore } from "@/store/cartStore";
@@ -20,7 +21,7 @@ export default function Navbar() {
   const router     = useRouter();
   const totalItems = useCartStore((s) => s.totalItems());
   const totalWishlist = useWishlistStore((s) => s.totalItems());
-  
+
   const [mounted,       setMounted]       = useState(false);
   const [searchOpen,    setSearchOpen]    = useState(false);
   const [searchQuery,   setSearchQuery]   = useState("");
@@ -30,14 +31,12 @@ export default function Navbar() {
 
   useEffect(() => { setMounted(true); }, []);
 
-  // Focus search input when opened
   useEffect(() => {
     if (searchOpen) {
       setTimeout(() => searchInputRef.current?.focus(), 50);
     }
   }, [searchOpen]);
 
-  // Close search on Escape key
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.key === "Escape") {
@@ -71,8 +70,15 @@ export default function Navbar() {
       <nav className="sticky top-0 z-50 bg-brand-bg border-b border-brand-border px-10 flex items-center justify-between h-16">
 
         {/* Logo */}
-        <Link href="/" className="font-display text-[28px] tracking-[0.08em] text-brand-dark hover:text-brand-primary transition-colors">
-          EV<span className="text-brand-primary">O</span>LVE
+        <Link href="/" className="flex items-center hover:opacity-80 transition-opacity flex-shrink-0">
+          <Image
+            src="/logo/evolve-logo-navbar.png"
+            alt="Evolve"
+            width={140}
+            height={42}
+            className="h-10 w-auto object-contain"
+            priority
+          />
         </Link>
 
         {/* Desktop Nav Links */}
@@ -92,7 +98,6 @@ export default function Navbar() {
         {/* Actions */}
         <div className="flex items-center gap-5">
 
-          {/* Search Icon — opens inline search bar */}
           <button
             aria-label="Search"
             onClick={() => setSearchOpen((o) => !o)}
@@ -101,7 +106,6 @@ export default function Navbar() {
             <Search size={18} strokeWidth={1.8} />
           </button>
 
-          {/* Wishlist */}
           <Link
             href="/account"
             aria-label="Wishlist"
@@ -115,7 +119,6 @@ export default function Navbar() {
             )}
           </Link>
 
-          {/* Account */}
           <Link
             href="/account"
             aria-label="My Account"
@@ -124,7 +127,6 @@ export default function Navbar() {
             <User size={18} strokeWidth={1.8} />
           </Link>
 
-          {/* Cart */}
           <Link
             href="/cart"
             className="relative bg-brand-dark text-white text-[12px] font-medium tracking-[0.1em] uppercase px-5 py-2.5 hover:bg-brand-primary transition-colors flex items-center gap-2"
@@ -138,7 +140,6 @@ export default function Navbar() {
             )}
           </Link>
 
-          {/* Mobile Menu Toggle */}
           <button
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
             onClick={() => setMobileOpen((o) => !o)}
@@ -149,8 +150,7 @@ export default function Navbar() {
         </div>
       </nav>
 
-      {/* ── Inline Search Bar ─────────────────────────── */}
-      {/* Drops down below the navbar when search icon clicked */}
+      {/* Inline Search Bar */}
       <div className={`sticky top-16 z-40 bg-white border-b border-brand-border transition-all duration-300 overflow-hidden ${searchOpen ? "max-h-20 opacity-100" : "max-h-0 opacity-0"}`}>
         <form onSubmit={handleSearch} className="flex items-center px-10 h-16 gap-4">
           <Search size={16} className="text-brand-muted flex-shrink-0" strokeWidth={1.8} />
@@ -189,18 +189,18 @@ export default function Navbar() {
         </form>
       </div>
 
-      {/* ── Mobile Menu ───────────────────────────────── */}
-      {/* Full screen overlay on mobile */}
+      {/* Mobile Menu */}
       <div className={`fixed inset-0 z-30 bg-brand-bg transition-transform duration-300 md:hidden ${mobileOpen ? "translate-x-0" : "translate-x-full"}`}>
 
-        {/* Mobile Header */}
         <div className="flex items-center justify-between px-8 h-16 border-b border-brand-border">
-          <Link
-            href="/"
-            onClick={() => setMobileOpen(false)}
-            className="font-display text-[24px] tracking-[0.08em] text-brand-dark"
-          >
-            EV<span className="text-brand-primary">O</span>LVE
+          <Link href="/" onClick={() => setMobileOpen(false)} className="flex items-center">
+            <Image
+              src="/logo/evolve-logo-navbar.png"
+              alt="Evolve"
+              width={120}
+              height={36}
+              className="h-9 w-auto object-contain"
+            />
           </Link>
           <button
             onClick={() => setMobileOpen(false)}
@@ -211,7 +211,6 @@ export default function Navbar() {
           </button>
         </div>
 
-        {/* Mobile Search */}
         <div className="px-8 py-6 border-b border-brand-border">
           <form
             onSubmit={(e) => {
@@ -234,7 +233,6 @@ export default function Navbar() {
           </form>
         </div>
 
-        {/* Mobile Nav Links */}
         <nav className="px-8 py-6">
           <ul className="flex flex-col gap-1 list-none">
             {NAV_LINKS.map((link) => (
@@ -251,7 +249,6 @@ export default function Navbar() {
           </ul>
         </nav>
 
-        {/* Mobile Account Links */}
         <div className="px-8 pt-2">
           <Link
             href="/account"
@@ -280,7 +277,6 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* Mobile menu backdrop */}
       {mobileOpen && (
         <div
           className="fixed inset-0 z-20 bg-black/20 md:hidden"
