@@ -44,10 +44,10 @@ export default function HomePage() {
             className="font-display leading-none text-brand-dark mb-6"
             style={{ fontSize: "clamp(80px, 10vw, 140px)" }}
           >
-            DON&apos;T<br />
-            JUST<br />
+            ARE YOU READY FOR<br />
+            YOUR NEXT<br />
             <span style={{ WebkitTextStroke: "2px #C46230", color: "transparent" }}>
-              EXIST
+              CHAPTER
             </span>
           </h1>
 

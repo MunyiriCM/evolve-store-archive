@@ -1,12 +1,11 @@
 "use client";
 
-import { use, useState} from "react";
+import { use, useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ShoppingBag, Heart, ChevronLeft } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
 import { useCartStore } from "@/store/cartStore";
-import { useEffect } from "react";
 import { useWishlistStore } from "@/store/wishlistStore";
 import { PRODUCTS } from "@/lib/products-data";
 
@@ -21,32 +20,36 @@ export default function ProductPage({
 
   const [selectedSize,   setSelectedSize]   = useState("");
   const [selectedColour, setSelectedColour] = useState(product.colours[0].name);
+  const [showBack,       setShowBack]       = useState(false);
   const [added,          setAdded]          = useState(false);
   const [sizeError,      setSizeError]      = useState(false);
 
-const addItem         = useCartStore((s) => s.addItem);
-const toggleWishlist  = useWishlistStore((s) => s.toggleItem);
-const wishlisted       = useWishlistStore((s) => s.isWishlisted(product.id));
+  const addItem         = useCartStore((s) => s.addItem);
+  const toggleWishlist  = useWishlistStore((s) => s.toggleItem);
+  const wishlisted      = useWishlistStore((s) => s.isWishlisted(product.id));
 
-const [mounted, setMounted] = useState(false);
-useEffect(() => { setMounted(true); }, []);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => { setMounted(true); }, []);
+  const isWishlisted = mounted && wishlisted;
 
-const isWishlisted = mounted && wishlisted;
-
-  const activeImage = product.colours.find((c) => c.name === selectedColour)?.image
-    ?? product.colours[0].image;
+  const currentColour = product.colours.find((c) => c.name === selectedColour) ?? product.colours[0];
+  // Front view is always the default; back view only shows if the
+  // customer explicitly clicks the back thumbnail
+  const activeImage = showBack && currentColour.back ? currentColour.back : currentColour.image;
 
   const isOneSize = product.sizes[0] === "One Size";
 
-  // Related products — same category, excluding current product
   const related = PRODUCTS
     .filter((p) => p.categorySlug === product.categorySlug && p.slug !== product.slug)
     .slice(0, 4);
-
-  // If not enough in same category, fill with other products
   const relatedFinal = related.length >= 4
     ? related
     : [...related, ...PRODUCTS.filter((p) => p.slug !== product.slug && !related.includes(p))].slice(0, 4);
+
+  function handleColourChange(name: string) {
+    setSelectedColour(name);
+    setShowBack(false); // always reset to front view when switching colour
+  }
 
   function handleAddToCart() {
     if (!isOneSize && !selectedSize) {
@@ -60,7 +63,7 @@ const isWishlisted = mounted && wishlisted;
       name:      product.name,
       price:     Number(product.price),
       quantity:  1,
-      image:     activeImage,
+      image:     currentColour.image, // always add the front view to cart
       size:      isOneSize ? "One Size" : selectedSize,
       colour:    selectedColour,
     });
@@ -75,14 +78,13 @@ const isWishlisted = mounted && wishlisted;
       name:  product.name,
       slug:  product.slug,
       price: product.price,
-      image: activeImage,
+      image: currentColour.image,
     });
   }
 
   return (
     <div className="bg-brand-bg min-h-screen">
 
-      {/* Breadcrumb */}
       <div className="px-10 py-4 flex items-center gap-2 text-[12px] text-brand-muted border-b border-brand-border">
         <Link href="/" className="hover:text-brand-primary transition-colors">Home</Link>
         <span>/</span>
@@ -91,7 +93,6 @@ const isWishlisted = mounted && wishlisted;
         <span className="text-brand-text font-medium">{product.name}</span>
       </div>
 
-      {/* Back Link */}
       <div className="px-10 pt-6">
         <Link
           href="/shop"
@@ -102,7 +103,6 @@ const isWishlisted = mounted && wishlisted;
         </Link>
       </div>
 
-      {/* Main Layout */}
       <div className="px-10 py-8 grid grid-cols-1 md:grid-cols-2 gap-12 max-w-6xl mx-auto">
 
         {/* Left: Image */}
@@ -110,7 +110,7 @@ const isWishlisted = mounted && wishlisted;
           <div className="relative overflow-hidden bg-[#EDE8E2]" style={{ aspectRatio: "3/4" }}>
             <Image
               src={activeImage}
-              alt={`${product.name} — ${selectedColour}`}
+              alt={`${product.name} — ${selectedColour}${showBack ? " (back)" : ""}`}
               fill
               className="object-cover"
               priority
@@ -122,20 +122,31 @@ const isWishlisted = mounted && wishlisted;
             )}
           </div>
 
-          {/* Colour thumbnail strip — clicking changes the main image too */}
-          {product.colours.length > 1 && (
+          {/* Front / Back toggle — only shows if a back image exists */}
+          {currentColour.back && (
             <div className="flex gap-3">
-              {product.colours.map((c) => (
-                <button
-                  key={c.name}
-                  onClick={() => setSelectedColour(c.name)}
-                  className={`relative overflow-hidden flex-shrink-0 w-20 h-24 border-2 transition-all ${
-                    selectedColour === c.name ? "border-brand-dark" : "border-transparent hover:border-brand-muted"
-                  }`}
-                >
-                  <Image src={c.image} alt={c.name} fill className="object-cover" />
-                </button>
-              ))}
+              <button
+                onClick={() => setShowBack(false)}
+                className={`relative overflow-hidden flex-shrink-0 w-20 h-24 border-2 transition-all ${
+                  !showBack ? "border-brand-dark" : "border-transparent hover:border-brand-muted"
+                }`}
+              >
+                <Image src={currentColour.image} alt={`${product.name} front`} fill className="object-cover" />
+                <span className="absolute bottom-0 inset-x-0 bg-black/50 text-white text-[9px] text-center py-0.5 tracking-widest uppercase">
+                  Front
+                </span>
+              </button>
+              <button
+                onClick={() => setShowBack(true)}
+                className={`relative overflow-hidden flex-shrink-0 w-20 h-24 border-2 transition-all ${
+                  showBack ? "border-brand-dark" : "border-transparent hover:border-brand-muted"
+                }`}
+              >
+                <Image src={currentColour.back} alt={`${product.name} back`} fill className="object-cover" />
+                <span className="absolute bottom-0 inset-x-0 bg-black/50 text-white text-[9px] text-center py-0.5 tracking-widest uppercase">
+                  Back
+                </span>
+              </button>
             </div>
           )}
         </div>
@@ -157,7 +168,6 @@ const isWishlisted = mounted && wishlisted;
 
           <div className="border-t border-brand-border mb-6" />
 
-          {/* Colour Selector */}
           <div className="mb-6">
             <p className="text-[12px] font-semibold tracking-[0.12em] uppercase text-brand-text mb-3">
               Colour — <span className="font-normal text-brand-muted">{selectedColour}</span>
@@ -167,7 +177,7 @@ const isWishlisted = mounted && wishlisted;
                 <button
                   key={c.name}
                   title={c.name}
-                  onClick={() => setSelectedColour(c.name)}
+                  onClick={() => handleColourChange(c.name)}
                   className={`w-8 h-8 rounded-full border-2 transition-all ${
                     selectedColour === c.name ? "border-brand-dark scale-110" : "border-transparent hover:border-brand-muted"
                   }`}
@@ -177,7 +187,6 @@ const isWishlisted = mounted && wishlisted;
             </div>
           </div>
 
-          {/* Size Selector */}
           <div className="mb-6">
             <div className="flex items-center justify-between mb-3">
               <p className="text-[12px] font-semibold tracking-[0.12em] uppercase text-brand-text">
@@ -214,7 +223,6 @@ const isWishlisted = mounted && wishlisted;
             </div>
           </div>
 
-          {/* Add to Cart + Wishlist */}
           <div className="flex gap-3 mb-8">
             <button
               onClick={handleAddToCart}
@@ -239,7 +247,6 @@ const isWishlisted = mounted && wishlisted;
             </button>
           </div>
 
-          {/* Description */}
           <div className="border-t border-brand-border pt-6">
             <p className="text-[12px] font-semibold tracking-[0.12em] uppercase text-brand-text mb-3">
               About this product
@@ -249,7 +256,6 @@ const isWishlisted = mounted && wishlisted;
             </p>
           </div>
 
-          {/* Shipping Note */}
           <div className="mt-6 bg-white border border-brand-border px-5 py-4">
             <p className="text-[12px] text-brand-muted leading-relaxed">
               🚚 <span className="font-medium text-brand-text">Free delivery</span> on orders over KES 10,000.
@@ -261,7 +267,6 @@ const isWishlisted = mounted && wishlisted;
         </div>
       </div>
 
-      {/* Related Products */}
       {relatedFinal.length > 0 && (
         <section className="px-10 py-16 border-t border-brand-border">
           <h2 className="font-display text-[36px] text-brand-dark leading-none tracking-wide mb-8">

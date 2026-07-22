@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { Suspense, useState, useMemo, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { SlidersHorizontal, X } from "lucide-react";
@@ -15,7 +16,6 @@ const SORT_OPTIONS = [
   { value: "newest",     label: "Newest First"         },
 ];
 
-// All colours across the whole catalogue, deduped
 const ALL_COLOURS = Array.from(
   new Set(PRODUCTS.flatMap((p) => p.colours.map((c) => c.name)))
 ).filter((c) => c !== "Set");
@@ -28,7 +28,21 @@ const COLOUR_HEX: Record<string, string> = {
 
 const ALL_SIZES = ["S", "M", "L", "XL", "XXL"];
 
-export default function ShopPage() {
+// ── Category aliases ───────────────────────────────────────
+// The navbar links to /shop?category=men, ?category=women, etc.
+// which don't exist as real categories yet (unisex catalogue).
+// This maps those nav links to something sensible instead of
+// silently failing to filter at all.
+const CATEGORY_ALIASES: Record<string, string> = {
+  men:        "all",
+  women:      "all",
+  sportswear: "all",
+};
+
+function ShopContent() {
+  const searchParams = useSearchParams();
+  const urlCategory = searchParams.get("category");
+
   const [activeCategory, setActiveCategory] = useState("all");
   const [activeSort,     setActiveSort]     = useState("featured");
   const [activeColours,  setActiveColours]  = useState<string[]>([]);
@@ -37,28 +51,31 @@ export default function ShopPage() {
   const [priceMax,       setPriceMax]       = useState(10000);
   const [sidebarOpen,    setSidebarOpen]    = useState(false);
 
+  // ── Read category from URL on load ────────────────────
+  // Fixes the bug where clicking nav links (Men/Women/Kids/
+  // Accessories) didn't apply any filter on the shop page.
+  useEffect(() => {
+    if (!urlCategory) return;
+    const resolved = CATEGORY_ALIASES[urlCategory] ?? urlCategory;
+    const validSlugs = CATEGORIES.map((c) => c.slug);
+    if (validSlugs.includes(resolved)) {
+      setActiveCategory(resolved);
+    }
+  }, [urlCategory]);
+
   const products = useMemo(() => {
     let list = [...PRODUCTS];
 
     if (activeCategory !== "all") {
       list = list.filter((p) => p.categorySlug === activeCategory);
     }
-
     if (activeColours.length > 0) {
-      list = list.filter((p) =>
-        p.colours.some((c) => activeColours.includes(c.name))
-      );
+      list = list.filter((p) => p.colours.some((c) => activeColours.includes(c.name)));
     }
-
     if (activeSizes.length > 0) {
-      list = list.filter((p) =>
-        p.sizes.some((s) => activeSizes.includes(s))
-      );
+      list = list.filter((p) => p.sizes.some((s) => activeSizes.includes(s)));
     }
-
-    list = list.filter(
-      (p) => Number(p.price) >= priceMin && Number(p.price) <= priceMax
-    );
+    list = list.filter((p) => Number(p.price) >= priceMin && Number(p.price) <= priceMax);
 
     if (activeSort === "price-asc")  list = [...list].sort((a, b) => Number(a.price) - Number(b.price));
     if (activeSort === "price-desc") list = [...list].sort((a, b) => Number(b.price) - Number(a.price));
@@ -69,17 +86,11 @@ export default function ShopPage() {
   }, [activeCategory, activeSort, activeColours, activeSizes, priceMin, priceMax]);
 
   function toggleColour(colour: string) {
-    setActiveColours((prev) =>
-      prev.includes(colour) ? prev.filter((c) => c !== colour) : [...prev, colour]
-    );
+    setActiveColours((prev) => prev.includes(colour) ? prev.filter((c) => c !== colour) : [...prev, colour]);
   }
-
   function toggleSize(size: string) {
-    setActiveSizes((prev) =>
-      prev.includes(size) ? prev.filter((s) => s !== size) : [...prev, size]
-    );
+    setActiveSizes((prev) => prev.includes(size) ? prev.filter((s) => s !== size) : [...prev, size]);
   }
-
   function clearFilters() {
     setActiveCategory("all");
     setActiveSort("featured");
@@ -92,14 +103,12 @@ export default function ShopPage() {
   return (
     <div className="bg-brand-bg min-h-screen">
 
-      {/* Breadcrumb */}
       <div className="px-10 py-4 flex items-center gap-2 text-[12px] text-brand-muted border-b border-brand-border">
         <Link href="/" className="hover:text-brand-primary transition-colors">Home</Link>
         <span>/</span>
         <span className="text-brand-text font-medium">Shop All</span>
       </div>
 
-      {/* Page Header */}
       <div className="px-10 pt-10 pb-8 border-b border-brand-border">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div>
@@ -129,10 +138,8 @@ export default function ShopPage() {
         </div>
       </div>
 
-      {/* Layout */}
       <div className="flex">
 
-        {/* Sidebar */}
         <aside className={`
           fixed md:sticky top-0 md:top-16 z-40 h-screen md:h-auto
           w-64 bg-brand-bg border-r border-brand-border
@@ -147,7 +154,6 @@ export default function ShopPage() {
             <X size={20} />
           </button>
 
-          {/* Price Range */}
           <div className="mb-8">
             <h3 className="text-[11px] font-semibold tracking-[0.15em] uppercase text-brand-text mb-4">
               Price Range
@@ -169,7 +175,6 @@ export default function ShopPage() {
             </div>
           </div>
 
-          {/* Colour Filter */}
           <div className="mb-8">
             <h3 className="text-[11px] font-semibold tracking-[0.15em] uppercase text-brand-text mb-4">
               Colour
@@ -189,7 +194,6 @@ export default function ShopPage() {
             </div>
           </div>
 
-          {/* Size Filter */}
           <div className="mb-8">
             <h3 className="text-[11px] font-semibold tracking-[0.15em] uppercase text-brand-text mb-4">
               Size
@@ -220,16 +224,11 @@ export default function ShopPage() {
         </aside>
 
         {sidebarOpen && (
-          <div
-            onClick={() => setSidebarOpen(false)}
-            className="fixed inset-0 bg-black/40 z-30 md:hidden"
-          />
+          <div onClick={() => setSidebarOpen(false)} className="fixed inset-0 bg-black/40 z-30 md:hidden" />
         )}
 
-        {/* Main Content */}
         <main className="flex-1 px-8 py-7">
 
-          {/* Toolbar */}
           <div className="flex items-center justify-between mb-7 pb-5 border-b border-brand-border">
             <div className="flex items-center gap-4">
               <button
@@ -255,7 +254,6 @@ export default function ShopPage() {
             </select>
           </div>
 
-          {/* Product Grid */}
           <div className="grid grid-cols-2 md:grid-cols-3 gap-5">
             {products.map((product) => (
               <Link
@@ -263,6 +261,8 @@ export default function ShopPage() {
                 href={`/product/${product.slug}`}
                 className="group cursor-pointer"
               >
+                {/* Always uses the FRONT view — product.colours[0].image is
+                    guaranteed to be the front photo per the data structure */}
                 <div className="relative overflow-hidden bg-[#EDE8E2] mb-3" style={{ aspectRatio: "3/4" }}>
                   <Image
                     src={product.colours[0].image}
@@ -305,7 +305,6 @@ export default function ShopPage() {
             ))}
           </div>
 
-          {/* Empty State */}
           {products.length === 0 && (
             <div className="text-center py-20">
               <p className="text-brand-muted text-[14px]">No products match your filters.</p>
@@ -321,5 +320,15 @@ export default function ShopPage() {
         </main>
       </div>
     </div>
+  );
+}
+
+// Wrapped in Suspense — required for useSearchParams in a
+// statically prerendered page (same fix applied to /search)
+export default function ShopPage() {
+  return (
+    <Suspense fallback={<div className="bg-brand-bg min-h-screen" />}>
+      <ShopContent />
+    </Suspense>
   );
 }

@@ -1,47 +1,45 @@
 /**
  * Evolve Product Catalogue — Real Products
  * ─────────────────────────────────────────────────────────
- * This replaces all mock/Unsplash placeholder data across
- * the homepage, shop page and product pages.
- *
  * Images live in: public/products/[filename]
- * Referenced in code as: /products/[filename]
+ * Each colour now has a "front" image (primary/used in
+ * listings and swatches) and a "back" image (secondary,
+ * only shown as an extra thumbnail on the product page).
  *
- * This is temporary mock data matching the shape of the real
- * WooCommerce API response, used until WooCommerce is live.
- * Once WooCommerce is connected, this file becomes unnecessary
- * — the API routes take over.
+ * Source photos were combined front+back shots — this file
+ * expects the SPLIT versions (see evolve-product-images-v2.zip):
+ *   classic-hoodie-black.jpg       ← front
+ *   classic-hoodie-black-back.jpg  ← back
  */
 
-export interface Product {
-  id:         number;
-  name:       string;
-  slug:       string;
-  price:      string;
-  category:   string;
-  categorySlug: string;
-  tag:        string;       // "New" | "Best Seller" | ""
-  colours:    { name: string; hex: string; image: string }[];
-  sizes:      string[];
-  description: string;
+export interface ProductColour {
+  name:  string;
+  hex:   string;
+  image: string;       // front view — used everywhere by default
+  back?: string;        // back view — optional, product page only
 }
 
-// ── Colour hex reference ──────────────────────────────────
+export interface Product {
+  id:           number;
+  name:         string;
+  slug:         string;
+  price:        string;
+  category:     string;
+  categorySlug: string;
+  tag:          string;       // "New" | "Best Seller" | ""
+  colours:      ProductColour[];
+  sizes:        string[];
+  description:  string;
+}
+
 const COLOUR_HEX: Record<string, string> = {
-  Black:  "#1A1A1A",
-  White:  "#F5F5F0",
-  Blue:   "#3B5B7C",
-  Red:    "#B03030",
-  Grey:   "#8A8A85",
-  Orange: "#DF7A26",
-  Pink:   "#D98BA8",
-  Green:  "#5C7A5C",
-  Cream:  "#E8DFC8",
+  Black: "#1A1A1A", White: "#F5F5F0", Blue: "#3B5B7C", Red: "#B03030",
+  Grey: "#8A8A85", Orange: "#DF7A26", Pink: "#D98BA8", Green: "#5C7A5C",
+  Cream: "#E8DFC8", Purple: "#7A5C8A",
 };
 
 export const PRODUCTS: Product[] = [
 
-  // ── Classic Hoodie ──────────────────────────────────────
   {
     id: 1,
     name: "Classic Hoodie",
@@ -53,14 +51,13 @@ export const PRODUCTS: Product[] = [
     sizes: ["S", "M", "L", "XL", "XXL"],
     description: "A heavyweight cotton-fleece hoodie built for everyday wear. Features a kangaroo pocket, adjustable drawstring hood, and ribbed cuffs for a comfortable, lasting fit.",
     colours: [
-      { name: "Black", hex: COLOUR_HEX.Black, image: "/products/classic-hoodie-black.jpg" },
-      { name: "Blue",  hex: COLOUR_HEX.Blue,  image: "/products/classic-hoodie-blue.jpg"  },
-      { name: "Red",   hex: COLOUR_HEX.Red,   image: "/products/classic-hoodie-red.jpg"   },
-      { name: "White", hex: COLOUR_HEX.White, image: "/products/classic-hoodie-white.jpg" },
+      { name: "Black", hex: COLOUR_HEX.Black, image: "/products/classic-hoodie-black.jpg", back: "/products/classic-hoodie-black-back.jpg" },
+      { name: "Blue",  hex: COLOUR_HEX.Blue,  image: "/products/classic-hoodie-blue.jpg",  back: "/products/classic-hoodie-blue-back.jpg"  },
+      { name: "Red",   hex: COLOUR_HEX.Red,   image: "/products/classic-hoodie-red.jpg",   back: "/products/classic-hoodie-red-back.jpg"   },
+      { name: "White", hex: COLOUR_HEX.White, image: "/products/classic-hoodie-white.jpg", back: "/products/classic-hoodie-white-back.jpg" },
     ],
   },
 
-  // ── Short Sleeve Hoodie ─────────────────────────────────
   {
     id: 2,
     name: "Short Sleeve Hoodie",
@@ -72,15 +69,14 @@ export const PRODUCTS: Product[] = [
     sizes: ["S", "M", "L", "XL", "XXL"],
     description: "A lightweight take on the classic hoodie, built for warmer days. Short sleeves, relaxed fit, and the same soft fleece feel you know.",
     colours: [
-      { name: "Black", hex: COLOUR_HEX.Black, image: "/products/short-sleeve-hoodie-black.jpg" },
-      { name: "White", hex: COLOUR_HEX.White, image: "/products/short-sleeve-hoodie-white.jpg" },
-      { name: "Orange",hex: COLOUR_HEX.Orange,image: "/products/short-sleeve-hoodie-orange.jpg"},
-      { name: "Pink",  hex: COLOUR_HEX.Pink,  image: "/products/short-sleeve-hoodie-pink.jpg"  },
-      { name: "Green", hex: COLOUR_HEX.Green, image: "/products/short-sleeve-hoodie-green.jpg" },
+      { name: "Black", hex: COLOUR_HEX.Black, image: "/products/short-sleeve-hoodie-black.jpg",  back: "/products/short-sleeve-hoodie-black-back.jpg"  },
+      { name: "White", hex: COLOUR_HEX.White, image: "/products/short-sleeve-hoodie-white.jpg",  back: "/products/short-sleeve-hoodie-white-back.jpg"  },
+      { name: "Orange",hex: COLOUR_HEX.Orange,image: "/products/short-sleeve-hoodie-orange.jpg", back: "/products/short-sleeve-hoodie-orange-back.jpg" },
+      { name: "Pink",  hex: COLOUR_HEX.Pink,  image: "/products/short-sleeve-hoodie-pink.jpg",   back: "/products/short-sleeve-hoodie-pink-back.jpg"   },
+      { name: "Green", hex: COLOUR_HEX.Green, image: "/products/short-sleeve-hoodie-green.jpg",  back: "/products/short-sleeve-hoodie-green-back.jpg"  },
     ],
   },
 
-  // ── Classic Sweatpants ──────────────────────────────────
   {
     id: 3,
     name: "Classic Sweatpants",
@@ -92,15 +88,14 @@ export const PRODUCTS: Product[] = [
     sizes: ["S", "M", "L", "XL", "XXL"],
     description: "Comfortable everyday sweatpants with an elastic waistband and tapered leg. Made from a soft cotton-blend fleece for all-day comfort.",
     colours: [
-      { name: "Black", hex: COLOUR_HEX.Black, image: "/products/sweatpants-black.jpg" },
-      { name: "Blue",  hex: COLOUR_HEX.Blue,  image: "/products/sweatpants-blue.jpg"  },
-      { name: "Grey",  hex: COLOUR_HEX.Grey,  image: "/products/sweatpants-grey.jpg"  },
-      { name: "Red",   hex: COLOUR_HEX.Red,   image: "/products/sweatpants-red.jpg"   },
-      { name: "White", hex: COLOUR_HEX.White, image: "/products/sweatpants-white.jpg" },
+      { name: "Black", hex: COLOUR_HEX.Black, image: "/products/sweatpants-black.jpg", back: "/products/sweatpants-black-back.jpg" },
+      { name: "Blue",  hex: COLOUR_HEX.Blue,  image: "/products/sweatpants-blue.jpg",  back: "/products/sweatpants-blue-back.jpg"  },
+      { name: "Grey",  hex: COLOUR_HEX.Grey,  image: "/products/sweatpants-grey.jpg",  back: "/products/sweatpants-grey-back.jpg"  },
+      { name: "Red",   hex: COLOUR_HEX.Red,   image: "/products/sweatpants-red.jpg",   back: "/products/sweatpants-red-back.jpg"   },
+      { name: "White", hex: COLOUR_HEX.White, image: "/products/sweatpants-white.jpg", back: "/products/sweatpants-white-back.jpg" },
     ],
   },
 
-  // ── Classic T-Shirt ─────────────────────────────────────
   {
     id: 4,
     name: "Classic Tee",
@@ -112,16 +107,15 @@ export const PRODUCTS: Product[] = [
     sizes: ["S", "M", "L", "XL", "XXL"],
     description: "A wardrobe essential. 100% cotton, relaxed fit, reinforced stitching. Wear it alone or layer it under the Classic Hoodie.",
     colours: [
-      { name: "Black",  hex: COLOUR_HEX.Black,  image: "/products/classic-tee-black.jpg"  },
-      { name: "Blue",   hex: COLOUR_HEX.Blue,   image: "/products/classic-tee-blue.jpg"   },
-      { name: "Green",  hex: COLOUR_HEX.Green,  image: "/products/classic-tee-green.jpg"  },
-      { name: "Orange", hex: COLOUR_HEX.Orange, image: "/products/classic-tee-orange.jpg" },
-      { name: "Purple", hex: "#7A5C8A",         image: "/products/classic-tee-purple.jpg" },
-      { name: "White",  hex: COLOUR_HEX.White,  image: "/products/classic-tee-white.jpg"  },
+      { name: "Black",  hex: COLOUR_HEX.Black,  image: "/products/classic-tee-black.jpg",  back: "/products/classic-tee-black-back.jpg"  },
+      { name: "Blue",   hex: COLOUR_HEX.Blue,   image: "/products/classic-tee-blue.jpg",   back: "/products/classic-tee-blue-back.jpg"   },
+      { name: "Green",  hex: COLOUR_HEX.Green,  image: "/products/classic-tee-green.jpg",  back: "/products/classic-tee-green-back.jpg"  },
+      { name: "Orange", hex: COLOUR_HEX.Orange, image: "/products/classic-tee-orange.jpg", back: "/products/classic-tee-orange-back.jpg" },
+      { name: "Purple", hex: "#7A5C8A",         image: "/products/classic-tee-purple.jpg", back: "/products/classic-tee-purple-back.jpg" },
+      { name: "White",  hex: COLOUR_HEX.White,  image: "/products/classic-tee-white.jpg",  back: "/products/classic-tee-white-back.jpg"  },
     ],
   },
 
-  // ── Waffle T-Shirt ──────────────────────────────────────
   {
     id: 5,
     name: "Waffle Tee",
@@ -133,14 +127,13 @@ export const PRODUCTS: Product[] = [
     sizes: ["S", "M", "L", "XL", "XXL"],
     description: "A textured waffle-knit tee with a premium, elevated feel. Slightly heavier weight than our Classic Tee for a more structured look.",
     colours: [
-      { name: "Black", hex: COLOUR_HEX.Black, image: "/products/waffle-tee-black.jpg" },
-      { name: "Grey",  hex: COLOUR_HEX.Grey,  image: "/products/waffle-tee-grey.jpg"  },
-      { name: "Pink",  hex: COLOUR_HEX.Pink,  image: "/products/waffle-tee-pink.jpg"  },
-      { name: "White", hex: COLOUR_HEX.White, image: "/products/waffle-tee-white.jpg" },
+      { name: "Black", hex: COLOUR_HEX.Black, image: "/products/waffle-tee-black.jpg", back: "/products/waffle-tee-black-back.jpg" },
+      { name: "Grey",  hex: COLOUR_HEX.Grey,  image: "/products/waffle-tee-grey.jpg",  back: "/products/waffle-tee-grey-back.jpg"  },
+      { name: "Pink",  hex: COLOUR_HEX.Pink,  image: "/products/waffle-tee-pink.jpg",  back: "/products/waffle-tee-pink-back.jpg"  },
+      { name: "White", hex: COLOUR_HEX.White, image: "/products/waffle-tee-white.jpg", back: "/products/waffle-tee-white-back.jpg" },
     ],
   },
 
-  // ── Polo Shirt ──────────────────────────────────────────
   {
     id: 6,
     name: "Classic Polo",
@@ -152,15 +145,15 @@ export const PRODUCTS: Product[] = [
     sizes: ["S", "M", "L", "XL", "XXL"],
     description: "A smart-casual polo shirt in breathable piqué cotton. Ribbed collar and cuffs with a clean, tailored fit.",
     colours: [
-      { name: "Cream", hex: COLOUR_HEX.Cream, image: "/products/polo-cream.jpg" },
-      { name: "Green", hex: COLOUR_HEX.Green, image: "/products/polo-green.jpg" },
-      { name: "White", hex: COLOUR_HEX.White, image: "/products/polo-white.jpg" },
-      { name: "Grey",  hex: COLOUR_HEX.Grey,  image: "/products/polo-grey.jpg"  },
-      { name: "Red",   hex: COLOUR_HEX.Red,   image: "/products/polo-red.jpg"   },
+      { name: "Cream", hex: COLOUR_HEX.Cream, image: "/products/polo-cream.jpg", back: "/products/polo-cream-back.jpg" },
+      { name: "Green", hex: COLOUR_HEX.Green, image: "/products/polo-green.jpg", back: "/products/polo-green-back.jpg" },
+      { name: "White", hex: COLOUR_HEX.White, image: "/products/polo-white.jpg", back: "/products/polo-white-back.jpg" },
+      { name: "Grey",  hex: COLOUR_HEX.Grey,  image: "/products/polo-grey.jpg",  back: "/products/polo-grey-back.jpg"  },
+      { name: "Red",   hex: COLOUR_HEX.Red,   image: "/products/polo-red.jpg",   back: "/products/polo-red-back.jpg"   },
     ],
   },
 
-  // ── Evolve Cap ──────────────────────────────────────────
+  // ── Accessories — only the Cap belongs here ──────────────
   {
     id: 7,
     name: "Evolve Cap",
@@ -172,11 +165,10 @@ export const PRODUCTS: Product[] = [
     sizes: ["One Size"],
     description: "An adjustable six-panel cap with embroidered Evolve branding. One size fits most, with a strap-back closure.",
     colours: [
-      { name: "White", hex: COLOUR_HEX.White, image: "/products/evolve-cap.jpg" },
+      { name: "White", hex: COLOUR_HEX.White, image: "/products/evolve-cap.jpg", back: "/products/evolve-cap-back.jpg" },
     ],
   },
 
-  // ── Kids Hoodie & Pants Set ─────────────────────────────
   {
     id: 8,
     name: "Kids Hoodie & Pants Set",
@@ -195,6 +187,8 @@ export const PRODUCTS: Product[] = [
 ];
 
 // ── Category list for shop page tabs ──────────────────────
+// NOTE: "Men" and "Women" are intentionally left out for now —
+// the catalogue is unisex until gendered model photos are added.
 export const CATEGORIES = [
   { name: "All",         slug: "all"         },
   { name: "Tops",        slug: "tops"        },
