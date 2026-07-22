@@ -56,16 +56,17 @@ export default function HomePage() {
             className="font-display leading-none text-brand-dark mb-6"
             style={{ fontSize: "clamp(80px, 10vw, 140px)" }}
           >
-            DON&apos;T<br />
-            JUST<br />
+            ARE YOU<br />
+            READY FOR<br />
+            THE NEXT<br />
             <span style={{ WebkitTextStroke: "2px #C46230", color: "transparent" }}>
-              EXIST
+              CHAPTER
             </span>
           </h1>
 
           <p className="text-[15px] font-light leading-relaxed text-brand-muted max-w-[360px] mb-10">
             Premium streetwear built for those who move with intention.
-            Crafted for East Africa&apos;s next generation.
+            
           </p>
 
           <div className="flex gap-4 items-center">

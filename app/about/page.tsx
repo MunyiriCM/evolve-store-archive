@@ -37,8 +37,7 @@ export default function AboutPage() {
             </span>
           </h1>
           <p className="text-[15px] font-light leading-relaxed text-brand-muted max-w-[420px] mb-2">
-            The lifestyle and merchandise brand of Evolution Nexus — created
-            to inspire intentional growth and purposeful living.
+            We inspire transformation for people committed to Becoming.
           </p>
           <p className="font-medium text-brand-primary text-[15px]">
             Become. Everyday.
@@ -69,7 +68,7 @@ export default function AboutPage() {
             MORE THAN CLOTHING
           </h2>
           <p className="text-[16px] font-light leading-relaxed text-brand-muted">
-            EVOLVE is the lifestyle and merchandise brand of Evolution Nexus,
+            EVOLVE is 
             created to inspire intentional growth and purposeful living.
             Every product is a reminder that becoming is a daily choice.
             We don&apos;t just make merchandise — we create symbols of
@@ -83,7 +82,7 @@ export default function AboutPage() {
       <section className="bg-brand-dark px-10 py-20 border-t border-brand-border">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-10 max-w-4xl mx-auto text-center">
           {[
-            { number: "2023",  label: "Founded"       },
+            { number: "2026",  label: "Founded"       },
             { number: "12K+",  label: "Customers"     },
             { number: "5",     label: "EA Countries"  },
             { number: "30+",   label: "Styles"        },
@@ -110,7 +109,7 @@ export default function AboutPage() {
           {[
             {
               title: "QUALITY",
-              body:  "Every piece is made to last. We source premium materials and work with skilled craftspeople to ensure every stitch is intentional.",
+              body:  "Every piece is made to last. We source premium materials and craft intentional masterpieces with every stitch",
             },
             {
               title: "COMMUNITY",

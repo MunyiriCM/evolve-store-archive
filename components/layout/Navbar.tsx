@@ -58,14 +58,7 @@ export default function Navbar() {
 
   return (
     <>
-      {/* Announcement Bar */}
-      <div className="bg-brand-dark text-white text-center py-2.5 text-[11px] tracking-widest uppercase">
-        Free delivery on orders over KES 10,000&nbsp;&nbsp;|&nbsp;&nbsp;
-        <Link href="/shop" className="text-brand-accent hover:underline transition-all">
-          Shop New Arrivals →
-        </Link>
-      </div>
-
+ 
       {/* Main Nav */}
       <nav className="sticky top-0 z-50 bg-brand-bg border-b border-brand-border px-10 flex items-center justify-between h-16">
 
