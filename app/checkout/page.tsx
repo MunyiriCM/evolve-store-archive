@@ -68,15 +68,16 @@ export default function CheckoutPage() {
   useEffect(() => { setMounted(true); }, []);
 
   const [form, setForm] = useState({
-    firstName:  "",
-    lastName:   "",
-    email:      "",
-    phone:      "",
-    address1:   "",
-    address2:   "",
-    country:    "Kenya",
-    county:     "",
-    mpesaPhone: "",
+    firstName:        "",
+    lastName:         "",
+    email:            "",
+    phone:            "",
+    address1:         "",
+    address2:         "",
+    country:          "Kenya",
+    county:           "",
+    mpesaPhone:       "",
+    marketingConsent: false,
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -95,6 +96,13 @@ export default function CheckoutPage() {
     if (field === "county" && value) {
       setShippingMethod("delivery");
     }
+  }
+
+  function toggleMarketingConsent() {
+    setForm((prev) => ({
+      ...prev,
+      marketingConsent: !prev.marketingConsent,
+    }));
   }
 
   const isKenya = form.country === "Kenya";
@@ -315,6 +323,22 @@ export default function CheckoutPage() {
                   />
                 )}
               </div>
+
+              <label className="flex items-start gap-3 mb-6 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={form.marketingConsent}
+                  onChange={toggleMarketingConsent}
+                  className="mt-0.5 w-4 h-4 accent-brand-primary cursor-pointer flex-shrink-0"
+                />
+                <span className="text-[12px] text-brand-muted leading-relaxed">
+                  I agree to receive marketing emails and offers from Evolve.
+                  You can unsubscribe at any time. See our{" "}
+                  <Link href="/privacy" className="text-brand-primary underline hover:text-brand-dark">
+                    Privacy Policy
+                  </Link>.
+                </span>
+              </label>
 
               <button
                 onClick={() => { if (validateDetails()) setStep("shipping"); }}

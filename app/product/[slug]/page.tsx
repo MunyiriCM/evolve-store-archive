@@ -3,7 +3,7 @@
 import { use, useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ShoppingBag, Heart, ChevronLeft } from "lucide-react";
+import { ShoppingBag, Heart, ChevronLeft, MessageCircle } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
 import { useCartStore } from "@/store/cartStore";
 import { useWishlistStore } from "@/store/wishlistStore";
@@ -33,8 +33,6 @@ export default function ProductPage({
   const isWishlisted = mounted && wishlisted;
 
   const currentColour = product.colours.find((c) => c.name === selectedColour) ?? product.colours[0];
-  // Front view is always the default; back view only shows if the
-  // customer explicitly clicks the back thumbnail
   const activeImage = showBack && currentColour.back ? currentColour.back : currentColour.image;
 
   const isOneSize = product.sizes[0] === "One Size";
@@ -46,9 +44,12 @@ export default function ProductPage({
     ? related
     : [...related, ...PRODUCTS.filter((p) => p.slug !== product.slug && !related.includes(p))].slice(0, 4);
 
+  const whatsappMessage = "Hi, I have a question about the " + product.name;
+  const whatsappUrl = "https://wa.me/2540141437239?text=" + encodeURIComponent(whatsappMessage);
+
   function handleColourChange(name: string) {
     setSelectedColour(name);
-    setShowBack(false); // always reset to front view when switching colour
+    setShowBack(false);
   }
 
   function handleAddToCart() {
@@ -63,7 +64,7 @@ export default function ProductPage({
       name:      product.name,
       price:     Number(product.price),
       quantity:  1,
-      image:     currentColour.image, // always add the front view to cart
+      image:     currentColour.image,
       size:      isOneSize ? "One Size" : selectedSize,
       colour:    selectedColour,
     });
@@ -105,12 +106,11 @@ export default function ProductPage({
 
       <div className="px-10 py-8 grid grid-cols-1 md:grid-cols-2 gap-12 max-w-6xl mx-auto">
 
-        {/* Left: Image */}
         <div className="flex flex-col gap-4">
           <div className="relative overflow-hidden bg-[#EDE8E2]" style={{ aspectRatio: "3/4" }}>
             <Image
               src={activeImage}
-              alt={`${product.name} — ${selectedColour}${showBack ? " (back)" : ""}`}
+              alt={product.name + " — " + selectedColour + (showBack ? " (back)" : "")}
               fill
               className="object-cover"
               priority
@@ -122,7 +122,6 @@ export default function ProductPage({
             )}
           </div>
 
-          {/* Front / Back toggle — only shows if a back image exists */}
           {currentColour.back && (
             <div className="flex gap-3">
               <button
@@ -131,7 +130,7 @@ export default function ProductPage({
                   !showBack ? "border-brand-dark" : "border-transparent hover:border-brand-muted"
                 }`}
               >
-                <Image src={currentColour.image} alt={`${product.name} front`} fill className="object-cover" />
+                <Image src={currentColour.image} alt={product.name + " front"} fill className="object-cover" />
                 <span className="absolute bottom-0 inset-x-0 bg-black/50 text-white text-[9px] text-center py-0.5 tracking-widest uppercase">
                   Front
                 </span>
@@ -142,7 +141,7 @@ export default function ProductPage({
                   showBack ? "border-brand-dark" : "border-transparent hover:border-brand-muted"
                 }`}
               >
-                <Image src={currentColour.back} alt={`${product.name} back`} fill className="object-cover" />
+                <Image src={currentColour.back} alt={product.name + " back"} fill className="object-cover" />
                 <span className="absolute bottom-0 inset-x-0 bg-black/50 text-white text-[9px] text-center py-0.5 tracking-widest uppercase">
                   Back
                 </span>
@@ -151,7 +150,6 @@ export default function ProductPage({
           )}
         </div>
 
-        {/* Right: Product Info */}
         <div className="flex flex-col">
 
           <p className="text-[11px] text-brand-muted tracking-widest uppercase mb-3">
@@ -256,12 +254,19 @@ export default function ProductPage({
             </p>
           </div>
 
-          <div className="mt-6 bg-white border border-brand-border px-5 py-4">
+          <div className="mt-6 bg-white border border-brand-border px-5 py-4 flex items-center justify-between gap-4">
             <p className="text-[12px] text-brand-muted leading-relaxed">
-              🚚 <span className="font-medium text-brand-text">Free delivery</span> on orders over KES 10,000.
-              Standard delivery 2–5 business days within Kenya.
-              Returns accepted within 24 hours of delivery.
+              Have a question about this product? Chat with us directly.
             </p>
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-2 text-[12px] font-semibold tracking-widest uppercase text-brand-primary hover:text-brand-dark transition-colors whitespace-nowrap flex-shrink-0"
+            >
+              <MessageCircle size={16} />
+              WhatsApp Us
+            </a>
           </div>
 
         </div>
