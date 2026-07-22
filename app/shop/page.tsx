@@ -28,15 +28,32 @@ const COLOUR_HEX: Record<string, string> = {
 
 const ALL_SIZES = ["S", "M", "L", "XL", "XXL"];
 
+// Curated display colours per product so the grid doesn't look
+// monochrome — falls back to the product's first colour if not listed
+const SHOP_DISPLAY_COLOURS: Record<string, string> = {
+  "classic-hoodie":       "Black",
+  "short-sleeve-hoodie":  "Pink",
+  "classic-sweatpants":   "Blue",
+  "classic-tee":          "Blue",
+  "waffle-tee":           "Pink",
+  "classic-polo":         "Cream",
+};
+
+function getShopImage(product: (typeof PRODUCTS)[number]) {
+  const preferredName = SHOP_DISPLAY_COLOURS[product.slug];
+  const match = product.colours.find((c) => c.name === preferredName);
+  return match ?? product.colours[0];
+}
+
 // ── Category aliases ───────────────────────────────────────
 // The navbar links to /shop?category=men, ?category=women, etc.
 // which don't exist as real categories yet (unisex catalogue).
 // This maps those nav links to something sensible instead of
 // silently failing to filter at all.
 const CATEGORY_ALIASES: Record<string, string> = {
-  men:        "all",
-  women:      "all",
-  sportswear: "all",
+  men:        "adult-clothing",
+  women:      "adult-clothing",
+  sportswear: "adult-clothing",
 };
 
 function ShopContent() {
@@ -54,21 +71,25 @@ function ShopContent() {
   // ── Read category from URL on load ────────────────────
   // Fixes the bug where clicking nav links (Men/Women/Kids/
   // Accessories) didn't apply any filter on the shop page.
-  useEffect(() => {
-    if (!urlCategory) return;
-    const resolved = CATEGORY_ALIASES[urlCategory] ?? urlCategory;
-    const validSlugs = CATEGORIES.map((c) => c.slug);
-    if (validSlugs.includes(resolved)) {
-      setActiveCategory(resolved);
-    }
-  }, [urlCategory]);
+useEffect(() => {
+  if (!urlCategory) return;
+  const resolved = CATEGORY_ALIASES[urlCategory] ?? urlCategory;
+  const validSlugs = [...CATEGORIES.map((c) => c.slug), "adult-clothing"];
+  if (validSlugs.includes(resolved)) {
+    setActiveCategory(resolved);
+  }
+}, [urlCategory]);
 
   const products = useMemo(() => {
     let list = [...PRODUCTS];
 
-    if (activeCategory !== "all") {
-      list = list.filter((p) => p.categorySlug === activeCategory);
-    }
+      if (activeCategory === "adult-clothing") {
+        // Men/Women/Sportswear — adult clothing only, excludes
+        // Accessories (Cap) and Kids, which have their own tabs
+        list = list.filter((p) => p.categorySlug !== "accessories" && p.categorySlug !== "kids");
+      } else if (activeCategory !== "all") {
+        list = list.filter((p) => p.categorySlug === activeCategory);
+      }
     if (activeColours.length > 0) {
       list = list.filter((p) => p.colours.some((c) => activeColours.includes(c.name)));
     }
@@ -265,8 +286,8 @@ function ShopContent() {
                     guaranteed to be the front photo per the data structure */}
                 <div className="relative overflow-hidden bg-[#EDE8E2] mb-3" style={{ aspectRatio: "3/4" }}>
                   <Image
-                    src={product.colours[0].image}
-                    alt={product.name}
+                    src={getShopImage(product).image}
+                    alt={`${product.name} — ${getShopImage(product).name}`}
                     fill
                     className="object-cover transition-transform duration-500 group-hover:scale-105"
                   />

@@ -4,15 +4,13 @@ import { formatPrice } from "@/lib/utils";
 import { PRODUCTS } from "@/lib/products-data";
 
 const CATEGORY_DISPLAY = [
-  { name: "Outerwear", slug: "outerwear",   image: "/products/classic-hoodie-black.jpg" },
-  { name: "Tops",      slug: "tops",        image: "/products/classic-tee-black.jpg"    },
-  { name: "Bottoms",   slug: "bottoms",     image: "/products/sweatpants-black.jpg"     },
-  { name: "Kids",      slug: "kids",        image: "/products/kids-set.jpg"             },
+  { name: "Outerwear", slug: "outerwear",   image: "/products/classic-tee-white.jpg" },
+  { name: "Tops",      slug: "tops",        image: "/products/classic-tee-black.jpg" },
+  { name: "Bottoms",   slug: "bottoms",     image: "/products/sweatpants-blue.jpg"   },
+  { name: "Kids",      slug: "kids",        image: "/products/kids-set.jpg"          },
 ];
 
 // ── Hero Collage Images ────────────────────────────────────
-// A mix of colours and product types from the real catalogue
-// to show variety at a glance instead of one static photo
 const HERO_COLLAGE = [
   { src: "/products/classic-hoodie-black.jpg",       alt: "Classic Hoodie — Black"        },
   { src: "/products/short-sleeve-hoodie-orange.jpg",  alt: "Short Sleeve Hoodie — Orange"  },
@@ -22,12 +20,26 @@ const HERO_COLLAGE = [
   { src: "/products/classic-hoodie-white.jpg",        alt: "Classic Hoodie — White"        },
 ];
 
+// ── Curated Featured Picks ─────────────────────────────────
+// Deliberately varied colours per product instead of defaulting
+// to each product's first-listed colour, so the section doesn't
+// look monochrome
+const FEATURED_PICKS = [
+  { slug: "classic-hoodie",      colour: "Black"  },
+  { slug: "classic-tee",         colour: "Blue"   },
+  { slug: "short-sleeve-hoodie", colour: "Orange" },
+  { slug: "waffle-tee",          colour: "Pink"   },
+];
+
 export default function HomePage() {
-  const featured = [
-    ...PRODUCTS.filter((p) => p.tag === "Best Seller"),
-    ...PRODUCTS.filter((p) => p.tag === "New"),
-    ...PRODUCTS.filter((p) => !p.tag),
-  ].slice(0, 4);
+  const featured = FEATURED_PICKS
+    .map((pick) => {
+      const product = PRODUCTS.find((p) => p.slug === pick.slug);
+      if (!product) return null;
+      const colour = product.colours.find((c) => c.name === pick.colour) ?? product.colours[0];
+      return { ...product, displayImage: colour.image, displayColour: colour.name };
+    })
+    .filter((p): p is NonNullable<typeof p> => p !== null);
 
   return (
     <div className="bg-brand-bg">
@@ -44,10 +56,10 @@ export default function HomePage() {
             className="font-display leading-none text-brand-dark mb-6"
             style={{ fontSize: "clamp(80px, 10vw, 140px)" }}
           >
-            ARE YOU READY FOR<br />
-            YOUR NEXT<br />
+            DON&apos;T<br />
+            JUST<br />
             <span style={{ WebkitTextStroke: "2px #C46230", color: "transparent" }}>
-              CHAPTER
+              EXIST
             </span>
           </h1>
 
@@ -62,7 +74,6 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* Product Collage — 2x3 grid of real product photos */}
         <div className="relative min-h-[50vw] md:min-h-0 grid grid-cols-3 grid-rows-2 gap-1 p-1 bg-brand-border">
           {HERO_COLLAGE.map((img, i) => (
             <div key={i} className="relative overflow-hidden">
@@ -113,7 +124,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ── BEST SELLERS ───────────────────────────────── */}
+      {/* ── FEATURED ───────────────────────────────────── */}
       <section className="px-10 py-16 border-t border-brand-border">
 
         <div className="flex items-end justify-between mb-9">
@@ -137,20 +148,23 @@ export default function HomePage() {
             >
               <div className="relative overflow-hidden bg-[#EDE8E2] mb-3" style={{ aspectRatio: "3/4" }}>
                 <Image
-                  src={product.colours[0].image}
-                  alt={product.name}
+                  src={product.displayImage}
+                  alt={`${product.name} — ${product.displayColour}`}
                   fill
                   className="object-cover transition-transform duration-500 group-hover:scale-105"
                 />
+
                 {product.tag && (
                   <span className={`product-tag ${product.tag === "Best Seller" ? "bg-brand-dark" : "bg-brand-primary"}`}>
                     {product.tag}
                   </span>
                 )}
+
                 <div className="absolute bottom-0 left-0 right-0 bg-brand-dark text-white text-center py-3 text-[11px] font-semibold tracking-widest uppercase translate-y-full group-hover:translate-y-0 transition-transform duration-300">
                   + Add to Cart
                 </div>
               </div>
+
               <p className="text-[11px] text-brand-muted tracking-widest uppercase mb-1">
                 {product.category}
               </p>
