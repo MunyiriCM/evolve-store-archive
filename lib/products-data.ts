@@ -8,8 +8,13 @@
  *
  * "menImage" is an optional override — when set, the Men's
  * shop view (/shop?category=men) shows this image instead
- * of the product's normal display colour. Women's view and
- * Shop All are unaffected.
+ * of the product's normal display colour.
+ *
+ * "defaultImage" is an optional override — when set, it is
+ * used on Women's view and Shop All instead of the product's
+ * normal display colour. Used here as a temporary stand-in
+ * while the real two-piece-set / waffle-polo photos are
+ * being sorted out.
  */
 
 export interface ProductColour {
@@ -20,17 +25,18 @@ export interface ProductColour {
 }
 
 export interface Product {
-  id:           number;
-  name:         string;
-  slug:         string;
-  price:        string;
-  category:     string;
-  categorySlug: string;
-  tag:          string;       // "New" | "Best Seller" | ""
-  menImage?:    string;       // optional override for Men's shop view
-  colours:      ProductColour[];
-  sizes:        string[];
-  description:  string;
+  id:            number;
+  name:          string;
+  slug:          string;
+  price:         string;
+  category:      string;
+  categorySlug:  string;
+  tag:           string;       // "New" | "Best Seller" | ""
+  menImage?:     string;       // optional override for Men's shop view
+  defaultImage?: string;       // optional override for Women's / Shop All
+  colours:       ProductColour[];
+  sizes:         string[];
+  description:   string;
 }
 
 const COLOUR_HEX: Record<string, string> = {
@@ -41,23 +47,25 @@ const COLOUR_HEX: Record<string, string> = {
 
 export const PRODUCTS: Product[] = [
 
-{
-  id: 1,
-  name: "2 Piece Set",
-  slug: "two-piece-set",
-  price: "3800",
-  category: "Outerwear",
-  categorySlug: "outerwear",
-  tag: "Best Seller",
-  sizes: ["S", "M", "L", "XL", "XXL"],
-  description: "Our Classic Hoodie and Sweatpants, together as a matching set. Heavyweight cotton-fleece throughout, with a kangaroo pocket, adjustable drawstring hood, and tapered sweatpants leg for a coordinated, comfortable look.",
-  colours: [
-    { name: "Black", hex: COLOUR_HEX.Black, image: "/products/classic-hoodie-black.jpg", back: "/products/sweatpants-black.jpg" },
-    { name: "Blue",  hex: COLOUR_HEX.Blue,  image: "/products/classic-hoodie-blue.jpg",  back: "/products/sweatpants-blue.jpg"  },
-    { name: "Red",   hex: COLOUR_HEX.Red,   image: "/products/classic-hoodie-red.jpg",   back: "/products/sweatpants-red.jpg"   },
-    { name: "White", hex: COLOUR_HEX.White, image: "/products/classic-hoodie-white.jpg", back: "/products/sweatpants-white.jpg" },
-  ],
-},
+  {
+    id: 1,
+    name: "2 Piece Set",
+    slug: "two-piece-set",
+    price: "3800",
+    category: "Outerwear",
+    categorySlug: "outerwear",
+    tag: "Best Seller",
+    menImage: "/products/classic-hoodie-black.jpg",
+    defaultImage: "/products/classic-hoodie-red.jpg",
+    sizes: ["S", "M", "L", "XL", "XXL"],
+    description: "Our Classic Hoodie and Sweatpants, together as a matching set. Heavyweight cotton-fleece throughout, with a kangaroo pocket, adjustable drawstring hood, and tapered sweatpants leg for a coordinated, comfortable look.",
+    colours: [
+      { name: "Black", hex: COLOUR_HEX.Black, image: "/products/two-piece-set-black.jpg" },
+      { name: "Blue",  hex: COLOUR_HEX.Blue,  image: "/products/two-piece-set-blue.jpg"  },
+      { name: "Red",   hex: COLOUR_HEX.Red,   image: "/products/two-piece-set-red.jpg"   },
+      { name: "White", hex: COLOUR_HEX.White, image: "/products/two-piece-set-white.jpg" },
+    ],
+  },
 
   {
     id: 2,
@@ -78,8 +86,6 @@ export const PRODUCTS: Product[] = [
       { name: "Green", hex: COLOUR_HEX.Green, image: "/products/short-sleeve-hoodie-green.jpg",  back: "/products/short-sleeve-hoodie-green-back.jpg"  },
     ],
   },
-
-
 
   {
     id: 4,
@@ -102,7 +108,6 @@ export const PRODUCTS: Product[] = [
   },
 
   {
-
     id: 5,
     name: "Waffle Tee",
     slug: "waffle-tee",
@@ -167,7 +172,125 @@ export const PRODUCTS: Product[] = [
     sizes: ["3-4Y", "5-6Y", "7-8Y", "9-10Y"],
     description: "A matching hoodie and sweatpants set for kids, made from the same soft fleece as our adult range. Built for play, made to last.",
     colours: [
-      { name: "Set", hex: COLOUR_HEX.Grey, image: "/products/kids-set.jpg" },
+      { name: "Black", hex: COLOUR_HEX.Black, image: "/products/kids-set.jpg" },
+    ],
+  },
+
+  // ── Kids Heavy Hoodie (standalone) ────────────────────────
+  {
+    id: 9,
+    name: "Kids Heavy Hoodie",
+    slug: "kids-heavy-hoodie",
+    price: "2500",
+    category: "Kids",
+    categorySlug: "kids",
+    tag: "New",
+    sizes: ["3-4Y", "5-6Y", "7-8Y", "9-10Y"],
+    description: "A heavyweight fleece hoodie for kids, matching the same quality and construction as our adult Classic Hoodie. Kangaroo pocket, drawstring hood, ribbed cuffs.",
+    colours: [
+      { name: "Blue",  hex: COLOUR_HEX.Blue,  image: "/products/kids-hoodie-blue.jpg",  back: "/products/kids-hoodie-blue-back.jpg"  },
+      { name: "Grey",  hex: COLOUR_HEX.Grey,  image: "/products/kids-hoodie-grey.jpg",  back: "/products/kids-hoodie-grey-back.jpg"  },
+      { name: "Green", hex: COLOUR_HEX.Green, image: "/products/kids-hoodie-green.jpg", back: "/products/kids-hoodie-green-back.jpg" },
+      { name: "Red",   hex: COLOUR_HEX.Red,   image: "/products/kids-hoodie-red.jpg",   back: "/products/kids-hoodie-red-back.jpg"   },
+      { name: "White", hex: COLOUR_HEX.White, image: "/products/kids-hoodie-white.jpg", back: "/products/kids-hoodie-white-back.jpg" },
+    ],
+  },
+
+
+
+  // ── Kids Polo ──────────────────────────────────────────────
+  {
+    id: 11,
+    name: "Kids Polo",
+    slug: "kids-polo",
+    price: "1000",
+    category: "Kids",
+    categorySlug: "kids",
+    tag: "",
+    sizes: ["3-4Y", "5-6Y", "7-8Y", "9-10Y"],
+    description: "A smart-casual polo shirt for kids in breathable piqué cotton. Same clean, tailored look as our adult Classic Polo.",
+    colours: [
+      { name: "Blue",  hex: COLOUR_HEX.Blue,  image: "/products/kids-polo-blue.jpg"  },
+      { name: "Green", hex: COLOUR_HEX.Green, image: "/products/kids-polo-green.jpg" },
+      { name: "White", hex: COLOUR_HEX.White, image: "/products/kids-polo-white.jpg" },
+      { name: "Grey",  hex: COLOUR_HEX.Grey,  image: "/products/kids-polo-grey.jpg", back: "/products/kids-polo-grey-back.jpg" },
+    ],
+  },
+
+  // ── Kids Waffle Tee ────────────────────────────────────────
+  {
+    id: 12,
+    name: "Kids Waffle Tee",
+    slug: "kids-waffle-tee",
+    price: "1000",
+    category: "Kids",
+    categorySlug: "kids",
+    tag: "New",
+    sizes: ["3-4Y", "5-6Y", "7-8Y", "9-10Y"],
+    description: "A textured waffle-knit tee for kids, matching the same premium feel as our adult Waffle Tee.",
+    colours: [
+      { name: "Black", hex: COLOUR_HEX.Black, image: "/products/kids-waffle-black.jpg", back: "/products/kids-waffle-black-back.jpg" },
+      { name: "Grey",  hex: COLOUR_HEX.Grey,  image: "/products/kids-waffle-grey.jpg",  back: "/products/kids-waffle-grey-back.jpg"  },
+      { name: "Green", hex: COLOUR_HEX.Green, image: "/products/kids-waffle-green.jpg", back: "/products/kids-waffle-green-back.jpg" },
+      { name: "Red",   hex: COLOUR_HEX.Red,   image: "/products/kids-waffle-red.jpg",   back: "/products/kids-waffle-red-back.jpg"   },
+      { name: "White", hex: COLOUR_HEX.White, image: "/products/kids-waffle-white.jpg", back: "/products/kids-waffle-white-back.jpg" },
+    ],
+  },
+
+  // ── Adult Sweater Hoodie ───────────────────────────────────
+  {
+    id: 13,
+    name: "Sweater Hoodie",
+    slug: "sweater-hoodie",
+    price: "2500",
+    category: "Outerwear",
+    categorySlug: "outerwear",
+    tag: "New",
+    menImage: "/products/classic-hoodie-red.jpg",
+    defaultImage: "/products/short-sleeve-hoodie-green.jpg",
+    sizes: ["S", "M", "L", "XL", "XXL"],
+    description: "A quarter-zip sweater hoodie with a refined, elevated look. Soft fleece interior, structured collar, and a relaxed fit for smart-casual everyday wear.",
+    colours: [
+      { name: "Black",  hex: COLOUR_HEX.Black,  image: "/products/sweater-hoodie-black.jpg",  back: "/products/sweater-hoodie-black-back.jpg"  },
+      { name: "Green",  hex: COLOUR_HEX.Green,  image: "/products/sweater-hoodie-green.jpg",  back: "/products/sweater-hoodie-green-back.jpg"  },
+      { name: "Red",    hex: COLOUR_HEX.Red,    image: "/products/sweater-hoodie-red.jpg",    back: "/products/sweater-hoodie-red-back.jpg"    },
+      { name: "Cream",  hex: COLOUR_HEX.Cream,  image: "/products/sweater-hoodie-cream.jpg",  back: "/products/sweater-hoodie-cream-back.jpg"  },
+      { name: "Purple", hex: "#7A5C8A",         image: "/products/sweater-hoodie-purple.jpg", back: "/products/sweater-hoodie-purple-back.jpg" },
+      { name: "White",  hex: COLOUR_HEX.White,  image: "/products/sweater-hoodie-white.jpg",  back: "/products/sweater-hoodie-white-back.jpg"  },
+    ],
+  },
+
+  // ── Adult Waffle Polo ──────────────────────────────────────
+  {
+    id: 14,
+    name: "Waffle Polo",
+    slug: "waffle-polo",
+    price: "2200",
+    category: "Tops",
+    categorySlug: "tops",
+    tag: "New",
+    menImage: "/products/polo-grey.jpg",
+    defaultImage: "/products/polo-green.jpg",
+    sizes: ["S", "M", "L", "XL", "XXL"],
+    description: "A textured waffle-knit polo, combining the structured collar of our Classic Polo with the premium feel of waffle fabric.",
+    colours: [
+      { name: "Pink", hex: COLOUR_HEX.Pink, image: "/products/waffle-polo-pink.jpg", back: "/products/waffle-polo-pink-back.jpg" },
+    ],
+  },
+
+  // ── Kids Waffle Polo ───────────────────────────────────────
+{
+    id: 15,
+    name: "Kids Waffle Polo",
+    slug: "kids-waffle-polo",
+    price: "1000",
+    category: "Kids",
+    categorySlug: "kids",
+    tag: "New",
+    sizes: ["3-4Y", "5-6Y", "7-8Y", "9-10Y"],
+    description: "A textured waffle-knit polo for kids, matching the structured collar and premium feel of our adult Waffle Polo.",
+    colours: [
+      { name: "White", hex: COLOUR_HEX.White, image: "/products/kids-polo-white.jpg" },
     ],
   },
 

@@ -31,11 +31,18 @@ const ALL_SIZES = ["S", "M", "L", "XL", "XXL"];
 // Curated display colours per product so the grid doesn't look
 // monochrome — falls back to the product's first colour if not listed
 const SHOP_DISPLAY_COLOURS: Record<string, string> = {
-  "two-piece-set":        "Red",
-  "short-sleeve-hoodie":  "Pink",
-  "classic-tee":          "Blue",
-  "waffle-tee":           "Pink",
-  "classic-polo":         "Cream",
+  "two-piece-set":         "Red",
+  "short-sleeve-hoodie":   "Pink",
+  "sweater-hoodie":        "Black",
+  "classic-tee":           "Blue",
+  "waffle-tee":            "Pink",
+  "classic-polo":          "Cream",
+  "waffle-polo":           "Pink",
+  "kids-heavy-hoodie":     "Blue",
+  "kids-two-piece-set-2":  "Pink",
+  "kids-polo":             "Blue",
+  "kids-waffle-tee":       "Grey",
+  "kids-waffle-polo":      "White",
 };
 
 function getShopImage(product: (typeof PRODUCTS)[number]) {
@@ -46,8 +53,6 @@ function getShopImage(product: (typeof PRODUCTS)[number]) {
 
 // Category aliases — Men/Women/Sportswear map to "adult-clothing"
 // since the catalogue is unisex and doesn't have real gender data.
-// "men" and "women" additionally set a genderView label used to
-// visually differentiate the two browsing contexts.
 const CATEGORY_ALIASES: Record<string, string> = {
   men:        "adult-clothing",
   women:      "adult-clothing",
@@ -281,11 +286,22 @@ function ShopContent() {
 
           <div className="grid grid-cols-2 md:grid-cols-3 gap-5">
             {products.map((product) => {
-              const menOverride = (product as { menImage?: string }).menImage;
-              const displayColour = genderView === "men" && menOverride
-                ? { ...getShopImage(product), image: menOverride }
-                : getShopImage(product);
+              // Determine which image to show:
+              // 1. Men's view + menImage set → use menImage
+              // 2. Otherwise, defaultImage set → use defaultImage
+              // 3. Otherwise → use the normal curated shop colour
+              const menOverride = product.menImage;
+              const defaultOverride = product.defaultImage;
+
+              const displayColour =
+                genderView === "men" && menOverride
+                  ? { ...getShopImage(product), image: menOverride }
+                  : defaultOverride
+                    ? { ...getShopImage(product), image: defaultOverride }
+                    : getShopImage(product);
+
               const genderLabel = genderView === "men" ? "MEN'S" : genderView === "women" ? "WOMEN'S" : null;
+
               return (
                 <Link
                   key={product.id}
@@ -300,7 +316,6 @@ function ShopContent() {
                       className="object-cover transition-transform duration-500 group-hover:scale-105"
                     />
 
-                    {/* Gender badge takes priority position; product tag shifts down if both present */}
                     {genderLabel && (
                       <span className="absolute top-3 left-3 bg-brand-dark text-white text-[10px] font-semibold tracking-widest uppercase px-2.5 py-1">
                         {genderLabel}
