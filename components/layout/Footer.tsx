@@ -28,23 +28,9 @@ const COMPANY_LINKS = [
 
 const PAYMENT_METHODS = ["M-Pesa", "Airtel", "Visa", "Mastercard", "PayPal"];
 
-function TikTokIcon({ size = 18 }: { size?: number }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5" />
-    </svg>
-  );
-}
-
+// Custom SVG icons — matched to lucide-react's stroke style since
+// Instagram / TikTok / YouTube / Facebook aren't available in this
+// installed version of lucide-react
 function InstagramIcon({ size = 18 }: { size?: number }) {
   return (
     <svg
@@ -60,6 +46,23 @@ function InstagramIcon({ size = 18 }: { size?: number }) {
       <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
       <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
       <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+    </svg>
+  );
+}
+
+function TikTokIcon({ size = 18 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5" />
     </svg>
   );
 }
@@ -82,11 +85,29 @@ function YoutubeIcon({ size = 18 }: { size?: number }) {
   );
 }
 
+function FacebookIcon({ size = 18 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+    </svg>
+  );
+}
+
 const SOCIAL_LINKS = [
-  { label: "Instagram", href: "https://instagram.com/evolutionnexus", icon: InstagramIcon },
-  { label: "TikTok",    href: "https://tiktok.com/@evolutionnexus",   icon: TikTokIcon     },
-  { label: "YouTube",   href: "https://youtube.com/@evolutionnexus",  icon: YoutubeIcon    },
-  { label: "WhatsApp",  href: "https://wa.me/2540141437239",          icon: MessageCircle  },
+  { label: "Instagram", href: "https://www.instagram.com/evolutionnexuske?igsh=MTR0d3JzOGllN3Zycw%3D%3D", icon: InstagramIcon },
+  { label: "TikTok",    href: "https://www.tiktok.com/@evolutionnexus",   icon: TikTokIcon     },
+  { label: "YouTube",   href: "https://www.youtube.com/@evolutionnexuske",  icon: YoutubeIcon    },
+  { label: "Facebook",  href: "https://www.facebook.com/people/Evolution-Nexus/61589068140522/?mibextid=wwXIfr&rdid=eHrrnRRLqVGiiRZ0&share_url=https%3A%2F%2Fwww.facebook.com%2Fshare%2F1DNTetKWnp%2F%3Fmibextid%3DwwXIfr",  icon: FacebookIcon   },
+  { label: "WhatsApp",  href: "https://wa.me/254141437239",          icon: MessageCircle  },
 ];
 
 function FooterCol({
@@ -135,12 +156,12 @@ export default function Footer() {
           </Link>
 
           <p className="text-[13px] leading-relaxed max-w-[240px]">
-            
+            The lifestyle and merchandise brand of Evolution Nexus.
             Become. Everyday.
           </p>
 
           {/* Social Icons */}
-          <div className="flex gap-3 mt-6">
+          <div className="flex gap-3 mt-6 flex-wrap">
             {SOCIAL_LINKS.map((social) => {
               const Icon = social.icon;
               return (
@@ -169,7 +190,7 @@ export default function Footer() {
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-[12px]">
 
           <span>
-            © {new Date().getFullYear()} Evolve. All rights reserved.
+            © {new Date().getFullYear()} Evolution Nexus Ltd. All rights reserved.
           </span>
 
           <div className="flex gap-2 flex-wrap">

@@ -41,23 +41,23 @@ const COLOUR_HEX: Record<string, string> = {
 
 export const PRODUCTS: Product[] = [
 
-  {
-    id: 1,
-    name: "Classic Hoodie",
-    slug: "classic-hoodie",
-    price: "2800",
-    category: "Outerwear",
-    categorySlug: "outerwear",
-    tag: "Best Seller",
-    sizes: ["S", "M", "L", "XL", "XXL"],
-    description: "A heavyweight cotton-fleece hoodie built for everyday wear. Features a kangaroo pocket, adjustable drawstring hood, and ribbed cuffs for a comfortable, lasting fit.",
-    colours: [
-      { name: "Black", hex: COLOUR_HEX.Black, image: "/products/classic-hoodie-black.jpg", back: "/products/classic-hoodie-black-back.jpg" },
-      { name: "Blue",  hex: COLOUR_HEX.Blue,  image: "/products/classic-hoodie-blue.jpg",  back: "/products/classic-hoodie-blue-back.jpg"  },
-      { name: "Red",   hex: COLOUR_HEX.Red,   image: "/products/classic-hoodie-red.jpg",   back: "/products/classic-hoodie-red-back.jpg"   },
-      { name: "White", hex: COLOUR_HEX.White, image: "/products/classic-hoodie-white.jpg", back: "/products/classic-hoodie-white-back.jpg" },
-    ],
-  },
+{
+  id: 1,
+  name: "2 Piece Set",
+  slug: "two-piece-set",
+  price: "3800",
+  category: "Outerwear",
+  categorySlug: "outerwear",
+  tag: "Best Seller",
+  sizes: ["S", "M", "L", "XL", "XXL"],
+  description: "Our Classic Hoodie and Sweatpants, together as a matching set. Heavyweight cotton-fleece throughout, with a kangaroo pocket, adjustable drawstring hood, and tapered sweatpants leg for a coordinated, comfortable look.",
+  colours: [
+    { name: "Black", hex: COLOUR_HEX.Black, image: "/products/classic-hoodie-black.jpg", back: "/products/sweatpants-black.jpg" },
+    { name: "Blue",  hex: COLOUR_HEX.Blue,  image: "/products/classic-hoodie-blue.jpg",  back: "/products/sweatpants-blue.jpg"  },
+    { name: "Red",   hex: COLOUR_HEX.Red,   image: "/products/classic-hoodie-red.jpg",   back: "/products/sweatpants-red.jpg"   },
+    { name: "White", hex: COLOUR_HEX.White, image: "/products/classic-hoodie-white.jpg", back: "/products/sweatpants-white.jpg" },
+  ],
+},
 
   {
     id: 2,
@@ -79,24 +79,7 @@ export const PRODUCTS: Product[] = [
     ],
   },
 
-  {
-    id: 3,
-    name: "Classic Sweatpants",
-    slug: "classic-sweatpants",
-    price: "2800",
-    category: "Bottoms",
-    categorySlug: "bottoms",
-    tag: "",
-    sizes: ["S", "M", "L", "XL", "XXL"],
-    description: "Comfortable everyday sweatpants with an elastic waistband and tapered leg. Made from a soft cotton-blend fleece for all-day comfort.",
-    colours: [
-      { name: "Black", hex: COLOUR_HEX.Black, image: "/products/sweatpants-black.jpg", back: "/products/sweatpants-black-back.jpg" },
-      { name: "Blue",  hex: COLOUR_HEX.Blue,  image: "/products/sweatpants-blue.jpg",  back: "/products/sweatpants-blue-back.jpg"  },
-      { name: "Grey",  hex: COLOUR_HEX.Grey,  image: "/products/sweatpants-grey.jpg",  back: "/products/sweatpants-grey-back.jpg"  },
-      { name: "Red",   hex: COLOUR_HEX.Red,   image: "/products/sweatpants-red.jpg",   back: "/products/sweatpants-red-back.jpg"   },
-      { name: "White", hex: COLOUR_HEX.White, image: "/products/sweatpants-white.jpg", back: "/products/sweatpants-white-back.jpg" },
-    ],
-  },
+
 
   {
     id: 4,

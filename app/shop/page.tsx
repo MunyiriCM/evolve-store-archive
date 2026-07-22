@@ -31,9 +31,8 @@ const ALL_SIZES = ["S", "M", "L", "XL", "XXL"];
 // Curated display colours per product so the grid doesn't look
 // monochrome — falls back to the product's first colour if not listed
 const SHOP_DISPLAY_COLOURS: Record<string, string> = {
-  "classic-hoodie":       "Black",
+  "two-piece-set":        "Red",
   "short-sleeve-hoodie":  "Pink",
-  "classic-sweatpants":   "Blue",
   "classic-tee":          "Blue",
   "waffle-tee":           "Pink",
   "classic-polo":         "Cream",

@@ -205,10 +205,10 @@ export default function ContactPage() {
             </h3>
             <div className="flex flex-col gap-1">
               {[
-                { label: "Instagram", href: "https://www.instagram.com/evolutionnexuske/", handle: "@Evolution Nexus" },
+                { label: "Instagram", href: "https://www.instagram.com/evolutionnexuske?igsh=MTR0d3JzOGllN3Zycw%3D%3D", handle: "@Evolution Nexus" },
                 { label: "TikTok",    href: "https://www.tiktok.com/@evolutionnexus",   handle: "@Evolution Nexus" },
-                { label: "Facebook",  href: "https://www.facebook.com/share/1DNTetKWnp/?mibextid=wwXIfr",  handle: "Evolution Nexus"  },
-                { label: "YouTube",   href: "https://www.youtube.com/@Evolutionnexuske",  handle: "Evolution Nexus"  },
+                { label: "Facebook",  href: "https://www.facebook.com/people/Evolution-Nexus/61589068140522/?mibextid=wwXIfr&rdid=eHrrnRRLqVGiiRZ0&share_url=https%3A%2F%2Fwww.facebook.com%2Fshare%2F1DNTetKWnp%2F%3Fmibextid%3DwwXIfr",  handle: "Evolution Nexus"  },
+                { label: "YouTube",   href: "https://www.youtube.com/@evolutionnexuske",  handle: "Evolution Nexus"  },
                 { label: "WhatsApp",  href: "https://wa.me/254141437239",          handle: "Chat with us"     },
               ].map((social) => (
                 <a
