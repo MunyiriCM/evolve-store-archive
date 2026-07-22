@@ -52,9 +52,7 @@ export default function OtherProductsPage() {
           OTHER PRODUCTS
         </h1>
         <p className="text-[14px] text-brand-muted mt-4 max-w-xl">
-          Books by Kelvin Ageng&apos;o — founder of Evolution Nexus.
-          Each book is a compass for those committed to becoming the
-          best version of themselves.
+          
         </p>
       </div>
 
