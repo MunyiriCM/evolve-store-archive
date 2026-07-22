@@ -45,11 +45,10 @@ function getShopImage(product: (typeof PRODUCTS)[number]) {
   return match ?? product.colours[0];
 }
 
-// ── Category aliases ───────────────────────────────────────
-// The navbar links to /shop?category=men, ?category=women, etc.
-// which don't exist as real categories yet (unisex catalogue).
-// This maps those nav links to something sensible instead of
-// silently failing to filter at all.
+// Category aliases — Men/Women/Sportswear map to "adult-clothing"
+// since the catalogue is unisex and doesn't have real gender data.
+// "men" and "women" additionally set a genderView label used to
+// visually differentiate the two browsing contexts.
 const CATEGORY_ALIASES: Record<string, string> = {
   men:        "adult-clothing",
   women:      "adult-clothing",
@@ -61,6 +60,7 @@ function ShopContent() {
   const urlCategory = searchParams.get("category");
 
   const [activeCategory, setActiveCategory] = useState("all");
+  const [genderView,     setGenderView]     = useState<"men" | "women" | null>(null);
   const [activeSort,     setActiveSort]     = useState("featured");
   const [activeColours,  setActiveColours]  = useState<string[]>([]);
   const [activeSizes,    setActiveSizes]    = useState<string[]>([]);
@@ -68,28 +68,30 @@ function ShopContent() {
   const [priceMax,       setPriceMax]       = useState(10000);
   const [sidebarOpen,    setSidebarOpen]    = useState(false);
 
-  // ── Read category from URL on load ────────────────────
-  // Fixes the bug where clicking nav links (Men/Women/Kids/
-  // Accessories) didn't apply any filter on the shop page.
-useEffect(() => {
-  if (!urlCategory) return;
-  const resolved = CATEGORY_ALIASES[urlCategory] ?? urlCategory;
-  const validSlugs = [...CATEGORIES.map((c) => c.slug), "adult-clothing"];
-  if (validSlugs.includes(resolved)) {
-    setActiveCategory(resolved);
-  }
-}, [urlCategory]);
+  useEffect(() => {
+    if (!urlCategory) return;
+
+    if (urlCategory === "men" || urlCategory === "women") {
+      setGenderView(urlCategory);
+    } else {
+      setGenderView(null);
+    }
+
+    const resolved = CATEGORY_ALIASES[urlCategory] ?? urlCategory;
+    const validSlugs = [...CATEGORIES.map((c) => c.slug), "adult-clothing"];
+    if (validSlugs.includes(resolved)) {
+      setActiveCategory(resolved);
+    }
+  }, [urlCategory]);
 
   const products = useMemo(() => {
     let list = [...PRODUCTS];
 
-      if (activeCategory === "adult-clothing") {
-        // Men/Women/Sportswear — adult clothing only, excludes
-        // Accessories (Cap) and Kids, which have their own tabs
-        list = list.filter((p) => p.categorySlug !== "accessories" && p.categorySlug !== "kids");
-      } else if (activeCategory !== "all") {
-        list = list.filter((p) => p.categorySlug === activeCategory);
-      }
+    if (activeCategory === "adult-clothing") {
+      list = list.filter((p) => p.categorySlug !== "accessories" && p.categorySlug !== "kids");
+    } else if (activeCategory !== "all") {
+      list = list.filter((p) => p.categorySlug === activeCategory);
+    }
     if (activeColours.length > 0) {
       list = list.filter((p) => p.colours.some((c) => activeColours.includes(c.name)));
     }
@@ -114,6 +116,7 @@ useEffect(() => {
   }
   function clearFilters() {
     setActiveCategory("all");
+    setGenderView(null);
     setActiveSort("featured");
     setActiveColours([]);
     setActiveSizes([]);
@@ -127,14 +130,16 @@ useEffect(() => {
       <div className="px-10 py-4 flex items-center gap-2 text-[12px] text-brand-muted border-b border-brand-border">
         <Link href="/" className="hover:text-brand-primary transition-colors">Home</Link>
         <span>/</span>
-        <span className="text-brand-text font-medium">Shop All</span>
+        <span className="text-brand-text font-medium">
+          {genderView ? `${genderView === "men" ? "Men" : "Women"}'s Shop` : "Shop All"}
+        </span>
       </div>
 
       <div className="px-10 pt-10 pb-8 border-b border-brand-border">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div>
             <h1 className="font-display text-[56px] text-brand-dark leading-none tracking-wide">
-              SHOP ALL
+              {genderView ? `${genderView === "men" ? "MEN'S" : "WOMEN'S"} SHOP` : "SHOP ALL"}
             </h1>
             <p className="text-[13px] text-brand-muted mt-2">
               {products.length} products
@@ -145,9 +150,9 @@ useEffect(() => {
             {CATEGORIES.map((cat) => (
               <button
                 key={cat.slug}
-                onClick={() => setActiveCategory(cat.slug)}
+                onClick={() => { setActiveCategory(cat.slug); setGenderView(null); }}
                 className={`text-[12px] font-medium tracking-[0.08em] uppercase px-4 py-2 border transition-all ${
-                  activeCategory === cat.slug
+                  activeCategory === cat.slug && !genderView
                     ? "bg-brand-dark text-white border-brand-dark"
                     : "bg-transparent text-brand-muted border-brand-border hover:border-brand-primary hover:text-brand-primary"
                 }`}
@@ -276,54 +281,72 @@ useEffect(() => {
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-3 gap-5">
-            {products.map((product) => (
-              <Link
-                key={product.id}
-                href={`/product/${product.slug}`}
-                className="group cursor-pointer"
-              >
-                {/* Always uses the FRONT view — product.colours[0].image is
-                    guaranteed to be the front photo per the data structure */}
-                <div className="relative overflow-hidden bg-[#EDE8E2] mb-3" style={{ aspectRatio: "3/4" }}>
-                  <Image
-                    src={getShopImage(product).image}
-                    alt={`${product.name} — ${getShopImage(product).name}`}
-                    fill
-                    className="object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                  {product.tag && (
-                    <span className={`product-tag ${product.tag === "Best Seller" ? "bg-brand-dark" : "bg-brand-primary"}`}>
-                      {product.tag}
-                    </span>
-                  )}
-                  <div className="absolute bottom-0 left-0 right-0 bg-brand-dark text-white text-center py-3 text-[11px] font-semibold tracking-widest uppercase translate-y-full group-hover:translate-y-0 transition-transform duration-300">
-                    + Add to Cart
-                  </div>
-                </div>
+            {products.map((product) => {
+              const menOverride = (product as { menImage?: string }).menImage;
+              const displayColour = genderView === "men" && menOverride
+                ? { ...getShopImage(product), image: menOverride }
+                : getShopImage(product);
+              const genderLabel = genderView === "men" ? "MEN'S" : genderView === "women" ? "WOMEN'S" : null;
+              return (
+                <Link
+                  key={product.id}
+                  href={`/product/${product.slug}`}
+                  className="group cursor-pointer"
+                >
+                  <div className="relative overflow-hidden bg-[#EDE8E2] mb-3" style={{ aspectRatio: "3/4" }}>
+                    <Image
+                      src={displayColour.image}
+                      alt={`${product.name} — ${displayColour.name}`}
+                      fill
+                      className="object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
 
-                <p className="text-[11px] text-brand-muted tracking-widest uppercase mb-1">
-                  {product.category}
-                </p>
-                <p className="text-[14px] font-medium text-brand-text mb-1">
-                  {product.name}
-                </p>
-                <div className="flex items-center justify-between">
-                  <p className="text-[15px] font-semibold text-brand-dark">
-                    {formatPrice(product.price)}
-                  </p>
-                  <div className="flex gap-1">
-                    {product.colours.slice(0, 4).map((c) => (
+                    {/* Gender badge takes priority position; product tag shifts down if both present */}
+                    {genderLabel && (
+                      <span className="absolute top-3 left-3 bg-brand-dark text-white text-[10px] font-semibold tracking-widest uppercase px-2.5 py-1">
+                        {genderLabel}
+                      </span>
+                    )}
+                    {product.tag && (
                       <span
-                        key={c.name}
-                        className="w-3 h-3 rounded-full border border-black/10"
-                        style={{ backgroundColor: c.hex }}
-                        title={c.name}
-                      />
-                    ))}
+                        className={`absolute left-3 text-[10px] font-semibold tracking-widest uppercase px-2.5 py-1 text-white ${
+                          product.tag === "Best Seller" ? "bg-brand-mid" : "bg-brand-primary"
+                        }`}
+                        style={{ top: genderLabel ? "44px" : "12px" }}
+                      >
+                        {product.tag}
+                      </span>
+                    )}
+
+                    <div className="absolute bottom-0 left-0 right-0 bg-brand-dark text-white text-center py-3 text-[11px] font-semibold tracking-widest uppercase translate-y-full group-hover:translate-y-0 transition-transform duration-300">
+                      + Add to Cart
+                    </div>
                   </div>
-                </div>
-              </Link>
-            ))}
+
+                  <p className="text-[11px] text-brand-muted tracking-widest uppercase mb-1">
+                    {product.category}
+                  </p>
+                  <p className="text-[14px] font-medium text-brand-text mb-1">
+                    {genderLabel ? `${genderView === "men" ? "Men's" : "Women's"} ${product.name}` : product.name}
+                  </p>
+                  <div className="flex items-center justify-between">
+                    <p className="text-[15px] font-semibold text-brand-dark">
+                      {formatPrice(product.price)}
+                    </p>
+                    <div className="flex gap-1">
+                      {product.colours.slice(0, 4).map((c) => (
+                        <span
+                          key={c.name}
+                          className="w-3 h-3 rounded-full border border-black/10"
+                          style={{ backgroundColor: c.hex }}
+                          title={c.name}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                </Link>
+              );
+            })}
           </div>
 
           {products.length === 0 && (
@@ -344,8 +367,6 @@ useEffect(() => {
   );
 }
 
-// Wrapped in Suspense — required for useSearchParams in a
-// statically prerendered page (same fix applied to /search)
 export default function ShopPage() {
   return (
     <Suspense fallback={<div className="bg-brand-bg min-h-screen" />}>

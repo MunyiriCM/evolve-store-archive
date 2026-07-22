@@ -2,21 +2,21 @@
  * Evolve Product Catalogue — Real Products
  * ─────────────────────────────────────────────────────────
  * Images live in: public/products/[filename]
- * Each colour now has a "front" image (primary/used in
- * listings and swatches) and a "back" image (secondary,
- * only shown as an extra thumbnail on the product page).
+ * Each colour has a "front" image (primary/used in listings
+ * and swatches) and an optional "back" image (secondary,
+ * shown as an extra thumbnail on the product page).
  *
- * Source photos were combined front+back shots — this file
- * expects the SPLIT versions (see evolve-product-images-v2.zip):
- *   classic-hoodie-black.jpg       ← front
- *   classic-hoodie-black-back.jpg  ← back
+ * "menImage" is an optional override — when set, the Men's
+ * shop view (/shop?category=men) shows this image instead
+ * of the product's normal display colour. Women's view and
+ * Shop All are unaffected.
  */
 
 export interface ProductColour {
   name:  string;
   hex:   string;
-  image: string;       // front view — used everywhere by default
-  back?: string;        // back view — optional, product page only
+  image: string;
+  back?: string;
 }
 
 export interface Product {
@@ -27,6 +27,7 @@ export interface Product {
   category:     string;
   categorySlug: string;
   tag:          string;       // "New" | "Best Seller" | ""
+  menImage?:    string;       // optional override for Men's shop view
   colours:      ProductColour[];
   sizes:        string[];
   description:  string;
@@ -66,6 +67,7 @@ export const PRODUCTS: Product[] = [
     category: "Outerwear",
     categorySlug: "outerwear",
     tag: "New",
+    menImage: "/products/short-sleeve-hoodie-orange.jpg",
     sizes: ["S", "M", "L", "XL", "XXL"],
     description: "A lightweight take on the classic hoodie, built for warmer days. Short sleeves, relaxed fit, and the same soft fleece feel you know.",
     colours: [
@@ -117,6 +119,7 @@ export const PRODUCTS: Product[] = [
   },
 
   {
+
     id: 5,
     name: "Waffle Tee",
     slug: "waffle-tee",
@@ -124,6 +127,7 @@ export const PRODUCTS: Product[] = [
     category: "Tops",
     categorySlug: "tops",
     tag: "New",
+    menImage: "/products/waffle-tee-white.jpg",
     sizes: ["S", "M", "L", "XL", "XXL"],
     description: "A textured waffle-knit tee with a premium, elevated feel. Slightly heavier weight than our Classic Tee for a more structured look.",
     colours: [
@@ -138,7 +142,7 @@ export const PRODUCTS: Product[] = [
     id: 6,
     name: "Classic Polo",
     slug: "classic-polo",
-    price: "2400",
+    price: "1650",
     category: "Tops",
     categorySlug: "tops",
     tag: "",
