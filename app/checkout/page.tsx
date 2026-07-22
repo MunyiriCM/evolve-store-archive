@@ -6,23 +6,52 @@ import Link from "next/link";
 import { ArrowLeft, ShoppingBag, CheckCircle } from "lucide-react";
 import { useCartStore } from "@/store/cartStore";
 import { formatPrice, getProductImage } from "@/lib/utils";
-import { buildLineItem, buildAddress } from "@/lib/woocommerce";
 
-// ── Kenyan Counties ───────────────────────────────────────
-const COUNTIES = [
-  "Nairobi", "Mombasa", "Kisumu", "Nakuru", "Eldoret",
-  "Thika", "Malindi", "Kitale", "Garissa", "Kakamega",
-  "Meru", "Nyeri", "Machakos", "Kisii", "Kericho",
-  "Embu", "Migori", "Homa Bay", "Kilifi", "Kwale", "Other",
-];
+const COUNTY_TO_REGION: Record<string, string> = {
+  "Nairobi": "nairobi",
+  "Kiambu": "central", "Murang'a": "central", "Nyeri": "central",
+  "Kirinyaga": "central", "Nyandarua": "central",
+  "Machakos": "eastern", "Kitui": "eastern", "Makueni": "eastern",
+  "Embu": "eastern", "Meru": "eastern", "Tharaka-Nithi": "eastern",
+  "Isiolo": "eastern", "Marsabit": "eastern",
+  "Kakamega": "western", "Bungoma": "western", "Busia": "western",
+  "Vihiga": "western",
+  "Uasin Gishu": "rift-valley", "Nakuru": "rift-valley",
+  "Kericho": "rift-valley", "Bomet": "rift-valley",
+  "Nandi": "rift-valley", "Trans Nzoia": "rift-valley",
+  "Kajiado": "rift-valley", "Narok": "rift-valley",
+  "Baringo": "rift-valley", "Laikipia": "rift-valley",
+  "Elgeyo-Marakwet": "rift-valley", "West Pokot": "rift-valley",
+  "Samburu": "rift-valley", "Turkana": "rift-valley",
+  "Mombasa": "coastal", "Kilifi": "coastal", "Kwale": "coastal",
+  "Lamu": "coastal", "Tana River": "coastal", "Taita-Taveta": "coastal",
+  "Garissa": "north-eastern", "Wajir": "north-eastern", "Mandera": "north-eastern",
+  "Kisumu": "nyanza", "Homa Bay": "nyanza", "Migori": "nyanza",
+  "Kisii": "nyanza", "Nyamira": "nyanza", "Siaya": "nyanza",
+};
 
-// ── Shipping Methods ──────────────────────────────────────
-const SHIPPING_METHODS = [
-  { id: "standard", label: "Standard Delivery",  desc: "2–5 business days", price: 500  },
-  { id: "express",  label: "Express Delivery",   desc: "Next business day",  price: 1200 },
-  { id: "pickup",   label: "Pickup Point",        desc: "Ready in 2–3 days", price: 0    },
-];
+const COUNTIES = Object.keys(COUNTY_TO_REGION).sort();
 
+const REGION_RATES: Record<string, { label: string; price: number }> = {
+  "nairobi":       { label: "Nairobi CBD Dropoff",  price: 200 },
+  "central":       { label: "Central Region",       price: 400 },
+  "eastern":       { label: "Eastern Region",       price: 400 },
+  "western":       { label: "Western Region",       price: 400 },
+  "rift-valley":   { label: "Rift Valley Region",   price: 450 },
+  "coastal":       { label: "Coastal Region",       price: 450 },
+  "north-eastern": { label: "North Eastern Region", price: 450 },
+  "nyanza":        { label: "Nyanza Region",        price: 450 },
+};
+
+const COUNTRIES = [
+  "Kenya", "Uganda", "Tanzania", "Rwanda", "Burundi", "South Sudan",
+  "Ethiopia", "Somalia", "Nigeria", "Ghana", "South Africa", "Egypt",
+  "United States", "United Kingdom", "Canada", "Australia", "Germany",
+  "France", "Netherlands", "Sweden", "Norway", "United Arab Emirates",
+  "Saudi Arabia", "India", "China", "Other",
+].sort();
+
+type ShippingMethod = "delivery" | "pickup" | "diaspora";
 type Step = "details" | "shipping" | "payment" | "success";
 
 export default function CheckoutPage() {
@@ -31,15 +60,13 @@ export default function CheckoutPage() {
   const clearCart  = useCartStore((s) => s.clearCart);
 
   const [step,           setStep]           = useState<Step>("details");
-  const [shippingMethod, setShippingMethod] = useState("standard");
+  const [shippingMethod, setShippingMethod] = useState<ShippingMethod>("delivery");
   const [mounted,        setMounted]        = useState(false);
   const [isSubmitting,   setIsSubmitting]   = useState(false);
   const [orderNumber,    setOrderNumber]    = useState("");
-  const [orderError,     setOrderError]     = useState("");
 
   useEffect(() => { setMounted(true); }, []);
 
-  // ── Form State ────────────────────────────────────────
   const [form, setForm] = useState({
     firstName:  "",
     lastName:   "",
@@ -47,7 +74,7 @@ export default function CheckoutPage() {
     phone:      "",
     address1:   "",
     address2:   "",
-    city:       "",
+    country:    "Kenya",
     county:     "",
     mpesaPhone: "",
   });
@@ -57,14 +84,39 @@ export default function CheckoutPage() {
   function updateForm(field: string, value: string) {
     setForm((prev) => ({ ...prev, [field]: value }));
     setErrors((prev) => ({ ...prev, [field]: "" }));
+
+    if (field === "country" && value !== "Kenya") {
+      setForm((prev) => ({ ...prev, county: "" }));
+      setShippingMethod("diaspora");
+    } else if (field === "country" && value === "Kenya") {
+      setShippingMethod("delivery");
+    }
+
+    if (field === "county" && value) {
+      setShippingMethod("delivery");
+    }
   }
 
-  // ── Calculations ──────────────────────────────────────
-  const selectedShipping = SHIPPING_METHODS.find((m) => m.id === shippingMethod)!;
-  const shippingCost     = totalPrice >= 10000 ? 0 : selectedShipping.price;
-  const orderTotal       = totalPrice + shippingCost;
+  const isKenya = form.country === "Kenya";
+  const isDiaspora = !isKenya;
+  const selectedRegion = COUNTY_TO_REGION[form.county];
 
-  // ── Validation ────────────────────────────────────────
+  let shippingCost = 0;
+  let shippingLabel = "";
+
+  if (shippingMethod === "pickup") {
+    shippingCost = 0;
+    shippingLabel = "Store Pick Up — Free";
+  } else if (isDiaspora) {
+    shippingCost = 0;
+    shippingLabel = "Diaspora via DHL — Rate confirmed via email/WhatsApp";
+  } else if (selectedRegion && REGION_RATES[selectedRegion]) {
+    shippingCost = REGION_RATES[selectedRegion].price;
+    shippingLabel = REGION_RATES[selectedRegion].label;
+  }
+
+  const orderTotal = totalPrice + shippingCost;
+
   function validateDetails(): boolean {
     const e: Record<string, string> = {};
     if (!form.firstName.trim()) e.firstName = "Required";
@@ -73,8 +125,8 @@ export default function CheckoutPage() {
     if (!/\S+@\S+\.\S+/.test(form.email)) e.email = "Invalid email";
     if (!form.phone.trim())     e.phone     = "Required";
     if (!form.address1.trim())  e.address1  = "Required";
-    if (!form.city.trim())      e.city      = "Required";
-    if (!form.county)           e.county    = "Required";
+    if (!form.country)          e.country   = "Required";
+    if (isKenya && !form.county) e.county   = "Required";
     setErrors(e);
     return Object.keys(e).length === 0;
   }
@@ -89,83 +141,17 @@ export default function CheckoutPage() {
     return Object.keys(e).length === 0;
   }
 
-  // ── Place Order ───────────────────────────────────────
-  // Sends the order to WooCommerce via our API route.
-  // Falls back to a simulated order if API is unavailable.
   async function handlePlaceOrder() {
     if (!validatePayment()) return;
     setIsSubmitting(true);
-    setOrderError("");
-
-    try {
-      // Build the WooCommerce order object
-      const address = buildAddress({
-        firstName: form.firstName,
-        lastName:  form.lastName,
-        email:     form.email,
-        phone:     form.phone,
-        address1:  form.address1,
-        address2:  form.address2,
-        city:      form.city,
-        county:    form.county,
-      });
-
-      const orderData = {
-        payment_method:       "pesapal",
-        payment_method_title: "Pesapal (M-Pesa / Card)",
-        set_paid:             false,   // Pesapal will update this via webhook
-        status:               "pending",
-        billing:              { ...address, email: form.email, phone: form.phone },
-        shipping:             address,
-        line_items:           items.map((item) =>
-          buildLineItem({
-            productId:   item.productId,
-            variationId: item.variationId,
-            quantity:    item.quantity,
-            name:        item.name,
-            price:       item.price,
-          })
-        ),
-        shipping_lines: [
-          {
-            method_id:    shippingMethod,
-            method_title: selectedShipping.label,
-            total:        String(shippingCost),
-          },
-        ],
-        meta_data: [
-          { key: "mpesa_phone", value: form.mpesaPhone },
-        ],
-        customer_note: `M-Pesa Phone: ${form.mpesaPhone}`,
-      };
-
-      // Try WooCommerce API first
-      const res = await fetch("/api/orders", {
-        method:  "POST",
-        headers: { "Content-Type": "application/json" },
-        body:    JSON.stringify(orderData),
-      });
-
-      if (res.ok) {
-        const order = await res.json();
-        setOrderNumber(`#${order.number}`);
-      } else {
-        throw new Error("API unavailable");
-      }
-
-    } catch {
-      // WooCommerce not live yet — simulate a successful order
-      // This will be removed once WooCommerce is connected
-      await new Promise((res) => setTimeout(res, 1500));
-      setOrderNumber(`EV${Date.now().toString().slice(-6)}`);
-    }
-
+    await new Promise((res) => setTimeout(res, 1500));
+    const num = `EV${Date.now().toString().slice(-6)}`;
+    setOrderNumber(num);
     clearCart();
     setStep("success");
     setIsSubmitting(false);
   }
 
-  // ── Empty Cart Guard ──────────────────────────────────
   if (mounted && items.length === 0 && step !== "success") {
     return (
       <div className="bg-brand-bg min-h-screen flex flex-col items-center justify-center px-10 text-center">
@@ -179,7 +165,6 @@ export default function CheckoutPage() {
     );
   }
 
-  // ── Success Screen ────────────────────────────────────
   if (step === "success") {
     return (
       <div className="bg-brand-bg min-h-screen flex flex-col items-center justify-center px-10 text-center">
@@ -193,6 +178,12 @@ export default function CheckoutPage() {
         <p className="text-[13px] text-brand-muted mb-8">
           Order number: <span className="font-semibold text-brand-dark">{orderNumber}</span>
         </p>
+        {isDiaspora && (
+          <p className="text-[13px] text-brand-primary mb-6 max-w-sm bg-white border border-brand-border px-5 py-4">
+            Since you selected international delivery, our team will contact
+            you via email or WhatsApp with your DHL shipping quote before dispatch.
+          </p>
+        )}
         <p className="text-[13px] text-brand-muted mb-10 max-w-sm">
           A confirmation email has been sent to{" "}
           <span className="font-medium text-brand-text">{form.email}</span>.
@@ -209,7 +200,6 @@ export default function CheckoutPage() {
   return (
     <div className="bg-brand-bg min-h-screen">
 
-      {/* Breadcrumb */}
       <div className="px-10 py-4 flex items-center gap-2 text-[12px] text-brand-muted border-b border-brand-border">
         <Link href="/" className="hover:text-brand-primary transition-colors">Home</Link>
         <span>/</span>
@@ -218,7 +208,6 @@ export default function CheckoutPage() {
         <span className="text-brand-text font-medium">Checkout</span>
       </div>
 
-      {/* Page Header */}
       <div className="px-10 pt-10 pb-6 border-b border-brand-border">
         <Link href="/cart" className="inline-flex items-center gap-2 text-[12px] text-brand-muted hover:text-brand-primary transition-colors tracking-wide uppercase mb-4">
           <ArrowLeft size={14} />
@@ -229,7 +218,6 @@ export default function CheckoutPage() {
         </h1>
       </div>
 
-      {/* Step Indicator */}
       <div className="px-10 py-5 border-b border-brand-border">
         <div className="flex items-center gap-3 text-[12px] tracking-widest uppercase">
           {[
@@ -252,113 +240,208 @@ export default function CheckoutPage() {
         </div>
       </div>
 
-      {/* Main Layout */}
       <div className="px-10 py-10 grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-12">
 
-        {/* Left: Form Steps */}
         <div>
 
-          {/* Step 1: Details */}
           {step === "details" && (
             <div>
-              <h2 className="font-display text-[32px] text-brand-dark leading-none tracking-wide mb-8">YOUR DETAILS</h2>
+              <h2 className="font-display text-[32px] text-brand-dark leading-none tracking-wide mb-8">
+                YOUR DETAILS
+              </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-5">
-                <Field label="First Name"    value={form.firstName} onChange={(v) => updateForm("firstName", v)} error={errors.firstName} placeholder="Mark"  />
-                <Field label="Last Name"     value={form.lastName}  onChange={(v) => updateForm("lastName",  v)} error={errors.lastName}  placeholder="Ciira" />
+                <Field label="First Name" value={form.firstName} onChange={(v) => updateForm("firstName", v)} error={errors.firstName} placeholder="First name" />
+                <Field label="Last Name"  value={form.lastName}  onChange={(v) => updateForm("lastName",  v)} error={errors.lastName}  placeholder="Last name" />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-5">
-                <Field label="Email Address" type="email" value={form.email} onChange={(v) => updateForm("email", v)} error={errors.email} placeholder="mark@example.com"   />
+                <Field label="Email Address" type="email" value={form.email} onChange={(v) => updateForm("email", v)} error={errors.email} placeholder="you@example.com" />
                 <Field label="Phone Number"  type="tel"   value={form.phone} onChange={(v) => updateForm("phone", v)} error={errors.phone} placeholder="+254 7XX XXX XXX" />
               </div>
               <div className="mb-5">
-                <Field label="Address Line 1"           value={form.address1} onChange={(v) => updateForm("address1", v)} error={errors.address1} placeholder="House / Apartment / Street" />
+                <Field label="Address Line 1" value={form.address1} onChange={(v) => updateForm("address1", v)} error={errors.address1} placeholder="House / Apartment / Street" />
               </div>
               <div className="mb-5">
                 <Field label="Address Line 2 (Optional)" value={form.address2} onChange={(v) => updateForm("address2", v)} placeholder="Estate / Area" />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-8">
-                <Field label="City / Town" value={form.city} onChange={(v) => updateForm("city", v)} error={errors.city} placeholder="Nairobi" />
+
                 <div>
-                  <label className="block text-[11px] font-semibold tracking-widest uppercase text-brand-text mb-2">County</label>
+                  <label className="block text-[11px] font-semibold tracking-widest uppercase text-brand-text mb-2">
+                    Country
+                  </label>
                   <select
-                    value={form.county}
-                    onChange={(e) => updateForm("county", e.target.value)}
-                    className={`w-full px-4 py-3 border text-[14px] text-brand-text bg-white outline-none transition-colors ${errors.county ? "border-red-400" : "border-brand-border focus:border-brand-primary"}`}
+                    value={form.country}
+                    onChange={(e) => updateForm("country", e.target.value)}
+                    className={`w-full px-4 py-3 border text-[14px] text-brand-text bg-white outline-none transition-colors ${
+                      errors.country ? "border-red-400" : "border-brand-border focus:border-brand-primary"
+                    }`}
                   >
-                    <option value="">Select county</option>
-                    {COUNTIES.map((c) => <option key={c} value={c}>{c}</option>)}
+                    {COUNTRIES.map((c) => (
+                      <option key={c} value={c}>{c}</option>
+                    ))}
                   </select>
-                  {errors.county && <p className="text-[11px] text-red-500 mt-1">{errors.county}</p>}
+                  {errors.country && (
+                    <p className="text-[11px] text-red-500 mt-1">{errors.country}</p>
+                  )}
                 </div>
+
+                {isKenya ? (
+                  <div>
+                    <label className="block text-[11px] font-semibold tracking-widest uppercase text-brand-text mb-2">
+                      County
+                    </label>
+                    <select
+                      value={form.county}
+                      onChange={(e) => updateForm("county", e.target.value)}
+                      className={`w-full px-4 py-3 border text-[14px] text-brand-text bg-white outline-none transition-colors ${
+                        errors.county ? "border-red-400" : "border-brand-border focus:border-brand-primary"
+                      }`}
+                    >
+                      <option value="">Select county</option>
+                      {COUNTIES.map((c) => (
+                        <option key={c} value={c}>{c}</option>
+                      ))}
+                    </select>
+                    {errors.county && (
+                      <p className="text-[11px] text-red-500 mt-1">{errors.county}</p>
+                    )}
+                  </div>
+                ) : (
+                  <Field
+                    label="City / Region"
+                    value={form.address2}
+                    onChange={(v) => updateForm("address2", v)}
+                    placeholder="City or region"
+                  />
+                )}
               </div>
-              <button onClick={() => { if (validateDetails()) setStep("shipping"); }} className="btn-primary w-full text-center">
+
+              <button
+                onClick={() => { if (validateDetails()) setStep("shipping"); }}
+                className="btn-primary w-full text-center"
+              >
                 Continue to Shipping
               </button>
             </div>
           )}
 
-          {/* Step 2: Shipping */}
           {step === "shipping" && (
             <div>
-              <h2 className="font-display text-[32px] text-brand-dark leading-none tracking-wide mb-8">SHIPPING METHOD</h2>
+              <h2 className="font-display text-[32px] text-brand-dark leading-none tracking-wide mb-8">
+                SHIPPING METHOD
+              </h2>
+
               <div className="flex flex-col gap-4 mb-8">
-                {SHIPPING_METHODS.map((method) => {
-                  const cost = totalPrice >= 10000 ? 0 : method.price;
-                  return (
-                    <button
-                      key={method.id}
-                      onClick={() => setShippingMethod(method.id)}
-                      className={`w-full flex items-center justify-between px-6 py-5 border-2 text-left transition-all ${shippingMethod === method.id ? "border-brand-dark bg-white" : "border-brand-border bg-white hover:border-brand-muted"}`}
-                    >
-                      <div className="flex items-center gap-4">
-                        <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${shippingMethod === method.id ? "border-brand-dark" : "border-brand-muted"}`}>
-                          {shippingMethod === method.id && <div className="w-2 h-2 rounded-full bg-brand-dark" />}
-                        </div>
-                        <div>
-                          <p className="text-[14px] font-medium text-brand-text">{method.label}</p>
-                          <p className="text-[12px] text-brand-muted">{method.desc}</p>
-                        </div>
+
+                {isDiaspora && (
+                  <button
+                    onClick={() => setShippingMethod("diaspora")}
+                    className={`w-full flex items-start justify-between px-6 py-5 border-2 text-left transition-all ${
+                      shippingMethod === "diaspora" ? "border-brand-dark bg-white" : "border-brand-border bg-white hover:border-brand-muted"
+                    }`}
+                  >
+                    <div className="flex items-start gap-4">
+                      <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center mt-0.5 ${shippingMethod === "diaspora" ? "border-brand-dark" : "border-brand-muted"}`}>
+                        {shippingMethod === "diaspora" && <div className="w-2 h-2 rounded-full bg-brand-dark" />}
                       </div>
-                      <p className="text-[14px] font-semibold text-brand-dark">
-                        {cost === 0 ? <span className="text-green-600">Free</span> : formatPrice(cost)}
-                      </p>
-                    </button>
-                  );
-                })}
+                      <div>
+                        <p className="text-[14px] font-medium text-brand-text">Diaspora via DHL</p>
+                        <p className="text-[12px] text-brand-muted mt-1">
+                          International shipping charges are calculated after your order.
+                          You will receive a quote before dispatch via email or WhatsApp.
+                        </p>
+                      </div>
+                    </div>
+                    <p className="text-[14px] font-semibold text-brand-dark flex-shrink-0">Quote</p>
+                  </button>
+                )}
+
+                {isKenya && selectedRegion && (
+                  <button
+                    onClick={() => setShippingMethod("delivery")}
+                    className={`w-full flex items-center justify-between px-6 py-5 border-2 text-left transition-all ${
+                      shippingMethod === "delivery" ? "border-brand-dark bg-white" : "border-brand-border bg-white hover:border-brand-muted"
+                    }`}
+                  >
+                    <div className="flex items-center gap-4">
+                      <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${shippingMethod === "delivery" ? "border-brand-dark" : "border-brand-muted"}`}>
+                        {shippingMethod === "delivery" && <div className="w-2 h-2 rounded-full bg-brand-dark" />}
+                      </div>
+                      <div>
+                        <p className="text-[14px] font-medium text-brand-text">{REGION_RATES[selectedRegion].label}</p>
+                        <p className="text-[12px] text-brand-muted">Standard delivery to {form.county}</p>
+                      </div>
+                    </div>
+                    <p className="text-[14px] font-semibold text-brand-dark">
+                      {formatPrice(REGION_RATES[selectedRegion].price)}
+                    </p>
+                  </button>
+                )}
+
+                <button
+                  onClick={() => setShippingMethod("pickup")}
+                  className={`w-full flex items-center justify-between px-6 py-5 border-2 text-left transition-all ${
+                    shippingMethod === "pickup" ? "border-brand-dark bg-white" : "border-brand-border bg-white hover:border-brand-muted"
+                  }`}
+                >
+                  <div className="flex items-center gap-4">
+                    <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${shippingMethod === "pickup" ? "border-brand-dark" : "border-brand-muted"}`}>
+                      {shippingMethod === "pickup" && <div className="w-2 h-2 rounded-full bg-brand-dark" />}
+                    </div>
+                    <div>
+                      <p className="text-[14px] font-medium text-brand-text">Store Pick Up</p>
+                      <p className="text-[12px] text-brand-muted">Collect your order from our store</p>
+                    </div>
+                  </div>
+                  <p className="text-[14px] font-semibold text-green-600">Free</p>
+                </button>
+
               </div>
 
-              {/* Address Summary */}
               <div className="bg-white border border-brand-border p-5 mb-8">
-                <p className="text-[11px] font-semibold tracking-widest uppercase text-brand-text mb-3">Delivering to</p>
-                <p className="text-[14px] text-brand-text font-medium">{form.firstName} {form.lastName}</p>
+                <p className="text-[11px] font-semibold tracking-widest uppercase text-brand-text mb-3">
+                  Delivering to
+                </p>
+                <p className="text-[14px] text-brand-text font-medium">
+                  {form.firstName} {form.lastName}
+                </p>
                 <p className="text-[13px] text-brand-muted">{form.address1}</p>
-                {form.address2 && <p className="text-[13px] text-brand-muted">{form.address2}</p>}
-                <p className="text-[13px] text-brand-muted">{form.city}, {form.county}</p>
-                <button onClick={() => setStep("details")} className="text-[11px] text-brand-primary underline mt-2 hover:text-brand-dark transition-colors">
+                {isKenya && form.address2 && <p className="text-[13px] text-brand-muted">{form.address2}</p>}
+                <p className="text-[13px] text-brand-muted">
+                  {isKenya ? `${form.county}, Kenya` : `${form.address2 ? form.address2 + ", " : ""}${form.country}`}
+                </p>
+                <button
+                  onClick={() => setStep("details")}
+                  className="text-[11px] text-brand-primary underline mt-2 hover:text-brand-dark transition-colors"
+                >
                   Edit address
                 </button>
               </div>
 
               <div className="flex gap-4">
                 <button onClick={() => setStep("details")} className="btn-ghost">Back</button>
-                <button onClick={() => setStep("payment")} className="btn-primary flex-1 text-center">Continue to Payment</button>
+                <button onClick={() => setStep("payment")} className="btn-primary flex-1 text-center">
+                  Continue to Payment
+                </button>
               </div>
             </div>
           )}
 
-          {/* Step 3: Payment */}
           {step === "payment" && (
             <div>
-              <h2 className="font-display text-[32px] text-brand-dark leading-none tracking-wide mb-8">PAYMENT</h2>
+              <h2 className="font-display text-[32px] text-brand-dark leading-none tracking-wide mb-8">
+                PAYMENT
+              </h2>
 
-              {/* M-Pesa */}
               <div className="border-2 border-brand-dark bg-white p-6 mb-6">
                 <div className="flex items-center gap-3 mb-4">
                   <div className="w-4 h-4 rounded-full border-2 border-brand-dark flex items-center justify-center">
                     <div className="w-2 h-2 rounded-full bg-brand-dark" />
                   </div>
                   <p className="text-[14px] font-medium text-brand-text">M-Pesa / Airtel Money</p>
-                  <span className="ml-auto text-[11px] bg-green-100 text-green-700 px-2 py-0.5 font-medium tracking-wide">Recommended</span>
+                  <span className="ml-auto text-[11px] bg-green-100 text-green-700 px-2 py-0.5 font-medium tracking-wide">
+                    Recommended
+                  </span>
                 </div>
                 <p className="text-[13px] text-brand-muted mb-5">
                   Enter the phone number registered with your mobile money account.
@@ -374,26 +457,33 @@ export default function CheckoutPage() {
                 />
               </div>
 
-              {/* Card — coming soon */}
               <div className="border border-brand-border bg-white p-5 mb-8 opacity-60">
                 <div className="flex items-center gap-3">
                   <div className="w-4 h-4 rounded-full border-2 border-brand-muted" />
-                  <p className="text-[14px] font-medium text-brand-muted">Card / PayPal — via Pesapal</p>
+                  <p className="text-[14px] font-medium text-brand-muted">
+                    Card / PayPal — via Pesapal
+                  </p>
                   <span className="ml-auto text-[11px] text-brand-muted">Coming soon</span>
                 </div>
               </div>
 
-              {/* Order Total Summary */}
               <div className="bg-white border border-brand-border p-5 mb-8">
-                <p className="text-[11px] font-semibold tracking-widest uppercase text-brand-text mb-4">Order Summary</p>
+                <p className="text-[11px] font-semibold tracking-widest uppercase text-brand-text mb-4">
+                  Order Summary
+                </p>
                 <div className="flex justify-between text-[13px] mb-2">
                   <span className="text-brand-muted">Subtotal</span>
                   <span className="font-medium">{formatPrice(totalPrice)}</span>
                 </div>
                 <div className="flex justify-between text-[13px] mb-4">
-                  <span className="text-brand-muted">Shipping</span>
+                  <span className="text-brand-muted">{shippingLabel || "Shipping"}</span>
                   <span className="font-medium">
-                    {shippingCost === 0 ? <span className="text-green-600">Free</span> : formatPrice(shippingCost)}
+                    {isDiaspora
+                      ? <span className="text-brand-primary">Quoted separately</span>
+                      : shippingCost === 0
+                        ? <span className="text-green-600">Free</span>
+                        : formatPrice(shippingCost)
+                    }
                   </span>
                 </div>
                 <div className="border-t border-brand-border pt-4 flex justify-between">
@@ -401,13 +491,6 @@ export default function CheckoutPage() {
                   <span className="text-[18px] font-bold text-brand-dark">{formatPrice(orderTotal)}</span>
                 </div>
               </div>
-
-              {/* Error Message */}
-              {orderError && (
-                <div className="bg-red-50 border border-red-200 px-5 py-3 mb-6">
-                  <p className="text-[13px] text-red-600">{orderError}</p>
-                </div>
-              )}
 
               <div className="flex gap-4">
                 <button onClick={() => setStep("shipping")} className="btn-ghost">Back</button>
@@ -432,10 +515,11 @@ export default function CheckoutPage() {
           )}
         </div>
 
-        {/* Right: Order Summary Sidebar */}
         <div>
           <div className="bg-white border border-brand-border p-7 sticky top-24">
-            <h2 className="font-display text-[24px] text-brand-dark leading-none tracking-wide mb-6">YOUR ORDER</h2>
+            <h2 className="font-display text-[24px] text-brand-dark leading-none tracking-wide mb-6">
+              YOUR ORDER
+            </h2>
 
             <div className="divide-y divide-brand-border mb-6">
               {mounted && items.map((item) => (
@@ -449,7 +533,9 @@ export default function CheckoutPage() {
                   <div className="flex-1 min-w-0">
                     <p className="text-[13px] font-medium text-brand-text truncate">{item.name}</p>
                     <p className="text-[11px] text-brand-muted">{item.size} · {item.colour}</p>
-                    <p className="text-[13px] font-semibold text-brand-dark mt-1">{formatPrice(item.price * item.quantity)}</p>
+                    <p className="text-[13px] font-semibold text-brand-dark mt-1">
+                      {formatPrice(item.price * item.quantity)}
+                    </p>
                   </div>
                 </div>
               ))}
@@ -463,22 +549,31 @@ export default function CheckoutPage() {
               <div className="flex justify-between">
                 <span className="text-brand-muted">Shipping</span>
                 <span className="font-medium">
-                  {mounted ? (shippingCost === 0 ? <span className="text-green-600">Free</span> : formatPrice(shippingCost)) : "—"}
+                  {mounted
+                    ? isDiaspora
+                      ? <span className="text-brand-primary">Quoted</span>
+                      : shippingCost === 0
+                        ? <span className="text-green-600">Free</span>
+                        : formatPrice(shippingCost)
+                    : "—"
+                  }
                 </span>
               </div>
               <div className="flex justify-between pt-3 border-t border-brand-border">
                 <span className="text-[15px] font-semibold">Total</span>
-                <span className="text-[18px] font-bold text-brand-dark">{mounted ? formatPrice(orderTotal) : "—"}</span>
+                <span className="text-[18px] font-bold text-brand-dark">
+                  {mounted ? formatPrice(orderTotal) : "—"}
+                </span>
               </div>
             </div>
           </div>
         </div>
+
       </div>
     </div>
   );
 }
 
-// ── Reusable Field Component ──────────────────────────────
 function Field({
   label, value, onChange, error, placeholder, type = "text",
 }: {
