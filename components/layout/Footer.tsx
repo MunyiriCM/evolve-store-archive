@@ -135,7 +135,7 @@ export default function Footer() {
           </Link>
 
           <p className="text-[13px] leading-relaxed max-w-[240px]">
-            The lifestyle and merchandise brand of Evolution Nexus.
+            
             Become. Everyday.
           </p>
 
@@ -169,7 +169,7 @@ export default function Footer() {
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-[12px]">
 
           <span>
-            © {new Date().getFullYear()} Evolution Nexus Ltd. All rights reserved.
+            © {new Date().getFullYear()} Evolve. All rights reserved.
           </span>
 
           <div className="flex gap-2 flex-wrap">
