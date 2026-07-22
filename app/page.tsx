@@ -195,7 +195,7 @@ export default function HomePage() {
         </div>
         <div>
           <p className="text-[15px] font-light leading-relaxed text-white/65 mb-8">
-            EVOLVE is the lifestyle and merchandise brand of Evolution Nexus,
+            EVOLVE is 
             created to inspire intentional growth and purposeful living.
             Every product is a reminder that becoming is a daily choice.
           </p>
