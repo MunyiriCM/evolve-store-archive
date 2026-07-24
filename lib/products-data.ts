@@ -51,7 +51,7 @@ export const PRODUCTS: Product[] = [
     id: 1,
     name: "2 Piece Set",
     slug: "two-piece-set",
-    price: "3800",
+    price: "3500",
     category: "Outerwear",
     categorySlug: "outerwear",
     tag: "Best Seller",
@@ -294,6 +294,23 @@ export const PRODUCTS: Product[] = [
     ],
   },
 
+  {
+    id: 16,
+    name: "Heavy Hoodie",
+    slug: "heavy-hoodie",
+    price: "2800",
+    category: "Outerwear",
+    categorySlug: "outerwear",
+    tag: "",
+    sizes: ["S", "M", "L", "XL", "XXL"],
+    description: "A heavyweight cotton-fleece hoodie built for everyday wear. Features a kangaroo pocket, adjustable drawstring hood, and ribbed cuffs for a comfortable, lasting fit. Sold individually — pair it with our Classic Sweatpants or get both as our 2 Piece Set.",
+    colours: [
+      { name: "Black", hex: COLOUR_HEX.Black, image: "/products/classic-hoodie-black.jpg", back: "/products/classic-hoodie-black-back.jpg" },
+      { name: "Blue",  hex: COLOUR_HEX.Blue,  image: "/products/classic-hoodie-blue.jpg",  back: "/products/classic-hoodie-blue-back.jpg"  },
+      { name: "Red",   hex: COLOUR_HEX.Red,   image: "/products/classic-hoodie-red.jpg",   back: "/products/classic-hoodie-red-back.jpg"   },
+      { name: "White", hex: COLOUR_HEX.White, image: "/products/classic-hoodie-white.jpg", back: "/products/classic-hoodie-white-back.jpg" },
+    ],
+  },
 ];
 
 // ── Category list for shop page tabs ──────────────────────
