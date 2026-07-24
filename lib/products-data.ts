@@ -157,8 +157,9 @@ export const PRODUCTS: Product[] = [
     sizes: ["One Size"],
     description: "An adjustable six-panel cap with embroidered Evolve branding. One size fits most, with a strap-back closure.",
     colours: [
-      { name: "White", hex: COLOUR_HEX.White, image: "/products/evolve-cap.jpg", back: "/products/evolve-cap-back.jpg" },
-    ],
+    { name: "White", hex: COLOUR_HEX.White, image: "/products/evolve-cap.jpg", back: "/products/evolve-cap-back.jpg" },
+    { name: "Cream", hex: COLOUR_HEX.Cream, image: "/products/evolve-cap-cream.jpg" },
+      ],
   },
 
   {
