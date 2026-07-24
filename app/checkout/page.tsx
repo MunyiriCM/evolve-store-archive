@@ -77,7 +77,6 @@ export default function CheckoutPage() {
     address2:          "",
     country:           "Kenya",
     county:            "",
-    mpesaPhone:        "",
     marketingConsent:  false,
   });
 
@@ -141,13 +140,9 @@ export default function CheckoutPage() {
   }
 
   function validatePayment(): boolean {
-    const e: Record<string, string> = {};
-    if (!form.mpesaPhone.trim()) e.mpesaPhone = "Required";
-    if (!/^(\+254|0)[17]\d{8}$/.test(form.mpesaPhone.replace(/\s/g, ""))) {
-      e.mpesaPhone = "Enter a valid Kenyan phone number";
-    }
-    setErrors(e);
-    return Object.keys(e).length === 0;
+    // No form fields to validate on the payment step anymore —
+    // payment is via Paybill and confirmed manually by the store.
+    return true;
   }
 
   // ── Place Order ───────────────────────────────────────
@@ -184,8 +179,9 @@ export default function CheckoutPage() {
             cost:  shippingCost,
           },
           payment: {
-            method:     "M-Pesa / Airtel Money",
-            mpesaPhone: form.mpesaPhone,
+            method: "M-Pesa Paybill",
+            paybill: "522533",
+            account: "8084447",
           },
           marketingConsent: form.marketingConsent,
           items: items.map((item) => ({
@@ -254,7 +250,10 @@ export default function CheckoutPage() {
         <p className="text-[13px] text-brand-muted mb-10 max-w-sm">
           A confirmation email has been sent to{" "}
           <span className="font-medium text-brand-text">{form.email}</span>.
-          You will receive an M-Pesa payment prompt shortly.
+          Please complete payment via M-Pesa Paybill{" "}
+          <span className="font-medium text-brand-text">522533</span>, Account{" "}
+          <span className="font-medium text-brand-text">8084447</span> — our team
+          will confirm and process your order shortly after.
         </p>
         <Link href="/shop" className="btn-primary">Continue Shopping</Link>
       </div>
@@ -513,38 +512,43 @@ export default function CheckoutPage() {
                 PAYMENT
               </h2>
 
-              <div className="border-2 border-brand-dark bg-white p-6 mb-6">
-                <div className="flex items-center gap-3 mb-4">
+              <div className="border-2 border-brand-dark bg-white p-6 mb-8">
+                <div className="flex items-center gap-3 mb-5">
                   <div className="w-4 h-4 rounded-full border-2 border-brand-dark flex items-center justify-center">
                     <div className="w-2 h-2 rounded-full bg-brand-dark" />
                   </div>
-                  <p className="text-[14px] font-medium text-brand-text">M-Pesa / Airtel Money</p>
+                  <p className="text-[14px] font-medium text-brand-text">M-Pesa Paybill</p>
                   <span className="ml-auto text-[11px] bg-green-100 text-green-700 px-2 py-0.5 font-medium tracking-wide">
-                    Recommended
+                    Only payment method
                   </span>
                 </div>
-                <p className="text-[13px] text-brand-muted mb-5">
-                  Enter the phone number registered with your mobile money account.
-                  You will receive a payment prompt after placing your order.
-                </p>
-                <Field
-                  label="M-Pesa / Airtel Phone Number"
-                  type="tel"
-                  value={form.mpesaPhone}
-                  onChange={(v) => updateForm("mpesaPhone", v)}
-                  error={errors.mpesaPhone}
-                  placeholder="+254 7XX XXX XXX"
-                />
-              </div>
 
-              <div className="border border-brand-border bg-white p-5 mb-8 opacity-60">
-                <div className="flex items-center gap-3">
-                  <div className="w-4 h-4 rounded-full border-2 border-brand-muted" />
-                  <p className="text-[14px] font-medium text-brand-muted">
-                    Card / PayPal — via Pesapal
-                  </p>
-                  <span className="ml-auto text-[11px] text-brand-muted">Coming soon</span>
+                <p className="text-[13px] text-brand-muted mb-5">
+                  Pay using the M-Pesa Paybill details below. Once your order is placed,
+                  our team will confirm your payment and process your order.
+                </p>
+
+                <div className="bg-brand-bg border border-brand-border p-5 flex flex-col gap-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[12px] text-brand-muted tracking-widest uppercase">Paybill Number</span>
+                    <span className="text-[16px] font-semibold text-brand-dark">522533</span>
+                  </div>
+                  <div className="border-t border-brand-border" />
+                  <div className="flex items-center justify-between">
+                    <span className="text-[12px] text-brand-muted tracking-widest uppercase">Account Number</span>
+                    <span className="text-[16px] font-semibold text-brand-dark">8084447</span>
+                  </div>
+                  <div className="border-t border-brand-border" />
+                  <div className="flex items-center justify-between">
+                    <span className="text-[12px] text-brand-muted tracking-widest uppercase">Business Name</span>
+                    <span className="text-[14px] font-semibold text-brand-dark">Evolution Nexus Ltd</span>
+                  </div>
                 </div>
+
+                <p className="text-[11px] text-brand-muted mt-4">
+                  Go to M-Pesa → Lipa na M-Pesa → Pay Bill, enter the Paybill and
+                  Account numbers above, and pay the total shown below.
+                </p>
               </div>
 
               <div className="bg-white border border-brand-border p-5 mb-8">

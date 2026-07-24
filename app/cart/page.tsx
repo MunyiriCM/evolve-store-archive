@@ -280,18 +280,6 @@ export default function CartPage() {
               </span>
             </div>
 
-            {promoCode && (
-              <div className="flex justify-between items-center mb-3 text-[14px]">
-                <span className="text-green-600 flex items-center gap-1">
-                  <Tag size={12} />
-                  {promoCode}
-                  {promoType === "percent" ? ` (${promoAmount}% off)` : ""}
-                </span>
-                <span className="font-medium text-green-600">
-                  -{formatPrice(discountAmount)}
-                </span>
-              </div>
-            )}
 
             <div className="flex justify-between items-center mb-6 text-[14px]">
               <span className="text-brand-muted">Shipping</span>
@@ -314,54 +302,7 @@ export default function CartPage() {
               </span>
             </div>
 
-            {!promoCode ? (
-              <div className="mb-6">
-                <p className="text-[11px] font-semibold tracking-widest uppercase text-brand-text mb-2">
-                  Promo Code
-                </p>
-                <div className="flex">
-                  <input
-                    type="text"
-                    value={promoInput}
-                    onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
-                    onKeyDown={(e) => e.key === "Enter" && applyPromoCode()}
-                    placeholder="Enter code"
-                    className="flex-1 px-4 py-2.5 border border-brand-border bg-brand-bg text-[13px] text-brand-text outline-none focus:border-brand-primary transition-colors placeholder:text-brand-muted"
-                  />
-                  <button
-                    onClick={applyPromoCode}
-                    disabled={promoLoading}
-                    className="px-4 py-2.5 bg-brand-dark text-white text-[12px] font-medium tracking-wide uppercase hover:bg-brand-primary transition-colors disabled:opacity-60"
-                  >
-                    {promoLoading ? "..." : "Apply"}
-                  </button>
-                </div>
-                {promoError && (
-                  <p className="text-[11px] text-red-500 mt-2">{promoError}</p>
-                )}
-                <p className="text-[11px] text-brand-muted mt-2">
-                  Try: EVOLVE10, NEWDROP, WELCOME, FLAT500
-                </p>
-              </div>
-            ) : (
-              <div className="mb-6 flex items-center justify-between bg-green-50 border border-green-200 px-4 py-3">
-                <p className="text-[12px] text-green-700 font-medium flex items-center gap-2">
-                  <Tag size={12} />
-                  {promoCode} applied —{" "}
-                  {promoType === "percent"
-                    ? `${promoAmount}% off`
-                    : `KES ${promoAmount} off`
-                  }
-                </p>
-                <button
-                  onClick={removePromo}
-                  className="text-green-600 hover:text-red-500 transition-colors"
-                  aria-label="Remove promo code"
-                >
-                  <X size={14} />
-                </button>
-              </div>
-            )}
+
 
             {/* Checkout Button */}
             <Link
@@ -382,7 +323,26 @@ export default function CartPage() {
               <MessageCircle size={16} />
               Order via WhatsApp
             </a>
-
+              {/* Payment Details */}
+              <div className="bg-brand-bg border border-brand-border p-4 mt-4">
+                <p className="text-[11px] font-semibold tracking-widest uppercase text-brand-text mb-3">
+                  M-Pesa Payment Details
+                </p>
+                <div className="flex flex-col gap-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] text-brand-muted">Paybill Number</span>
+                    <span className="text-[13px] font-semibold text-brand-dark">522533</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] text-brand-muted">Account Number</span>
+                    <span className="text-[13px] font-semibold text-brand-dark">8084447</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] text-brand-muted">Business Name</span>
+                    <span className="text-[12px] font-semibold text-brand-dark">Evolution Nexus Ltd</span>
+                  </div>
+                </div>
+</div>
             {/* Payment Badges */}
             <div className="mt-5 flex gap-2 justify-center flex-wrap">
               {["M-Pesa", "Airtel", "Visa", "Mastercard"].map((method) => (
