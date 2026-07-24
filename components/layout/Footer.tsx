@@ -99,12 +99,14 @@ function FacebookIcon({ size = 18 }: { size?: number }) {
 }
 
 const SOCIAL_LINKS = [
-  { label: "Instagram", href: "https://instagram.com/evolutionnexus", icon: InstagramIcon },
-  { label: "TikTok",    href: "https://tiktok.com/@evolutionnexus",   icon: TikTokIcon     },
-  { label: "YouTube",   href: "https://youtube.com/@evolutionnexus",  icon: YoutubeIcon    },
-  { label: "Facebook",  href: "https://facebook.com/evolutionnexus",  icon: FacebookIcon   },
-  { label: "WhatsApp",  href: "https://wa.me/2540141437239",          icon: MessageCircle  },
+  { label: "Instagram", href: "https://www.instagram.com/evolutionnexuske?igsh=MTR0d3JzOGllN3Zycw%3D%3D", icon: InstagramIcon },
+  { label: "TikTok",    href: "https://www.tiktok.com/@evolutionnexus",   icon: TikTokIcon     },
+  { label: "YouTube",   href: "https://www.youtube.com/@evolutionnexuske",  icon: YoutubeIcon    },
+  { label: "Facebook",  href: "https://www.facebook.com/people/Evolution-Nexus/61589068140522/?mibextid=wwXIfr&rdid=eHrrnRRLqVGiiRZ0&share_url=https%3A%2F%2Fwww.facebook.com%2Fshare%2F1DNTetKWnp%2F%3Fmibextid%3DwwXIfr",  icon: FacebookIcon   },
+  { label: "WhatsApp",  href: "https://wa.me/254141437239",          icon: MessageCircle  },
 ];
+
+
 
 function FooterCol({
   title,

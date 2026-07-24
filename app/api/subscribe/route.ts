@@ -35,7 +35,7 @@ export async function POST(request: NextRequest) {
 
     // Welcome email to the subscriber
     await resend.emails.send({
-      from:    "Evolve <onboarding@resend.dev>",
+      from:    "Evolve <hello@evolveke.com>",
       to:      email,
       subject: "Welcome to Evolve — You're In!",
       html: `
@@ -54,7 +54,7 @@ export async function POST(request: NextRequest) {
 
     // Notify the store owner of the new subscriber
     await resend.emails.send({
-      from:    "Evolve Notifications <onboarding@resend.dev>",
+      from:    "Evolve Notifications <orders@evolveke.com>",
       to:      STORE_EMAIL,
       subject: "New Newsletter Subscriber",
       html: `

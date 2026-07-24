@@ -124,7 +124,7 @@ export async function POST(request: NextRequest) {
 
     // Send the notification to the store owner
     await resend.emails.send({
-      from:    "Evolve Orders <onboarding@resend.dev>",
+      from:    "Evolve Orders <orders@evolveke.com>",
       to:      STORE_EMAIL,
       subject: `New Order ${order.orderNumber} — KES ${order.total.toLocaleString()}`,
       html:    emailHtml,
@@ -133,7 +133,7 @@ export async function POST(request: NextRequest) {
     // Also send a simple confirmation to the customer
     if (order.customer.email) {
       await resend.emails.send({
-        from:    "Evolve <onboarding@resend.dev>",
+        from:    "Evolve <hello@evolveke.com>",
         to:      order.customer.email,
         subject: `Order Confirmed — ${order.orderNumber}`,
         html: `
