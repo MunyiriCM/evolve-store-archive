@@ -4,9 +4,8 @@ import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { Search, Heart, User, ShoppingBag, Menu, X } from "lucide-react";
+import { Search, ShoppingBag, Menu, X } from "lucide-react";
 import { useCartStore } from "@/store/cartStore";
-import { useWishlistStore } from "@/store/wishlistStore";
 
 const NAV_LINKS = [
   { label: "Men",              href: "/shop?category=men"         },
@@ -20,7 +19,6 @@ const NAV_LINKS = [
 export default function Navbar() {
   const router     = useRouter();
   const totalItems = useCartStore((s) => s.totalItems());
-  const totalWishlist = useWishlistStore((s) => s.totalItems());
 
   const [mounted,       setMounted]       = useState(false);
   const [searchOpen,    setSearchOpen]    = useState(false);
@@ -58,7 +56,6 @@ export default function Navbar() {
 
   return (
     <>
- 
       {/* Main Nav */}
       <nav className="sticky top-0 z-50 bg-brand-bg border-b border-brand-border px-10 flex items-center justify-between h-16">
 
@@ -98,27 +95,6 @@ export default function Navbar() {
           >
             <Search size={18} strokeWidth={1.8} />
           </button>
-
-          <Link
-            href="/account"
-            aria-label="Wishlist"
-            className="relative text-brand-dark hover:text-brand-primary transition-colors hidden sm:block"
-          >
-            <Heart size={18} strokeWidth={1.8} />
-            {mounted && totalWishlist > 0 && (
-              <span className="absolute -top-2 -right-2 bg-brand-primary text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
-                {totalWishlist}
-              </span>
-            )}
-          </Link>
-
-          <Link
-            href="/account"
-            aria-label="My Account"
-            className="text-brand-dark hover:text-brand-primary transition-colors hidden sm:block"
-          >
-            <User size={18} strokeWidth={1.8} />
-          </Link>
 
           <Link
             href="/cart"
@@ -243,22 +219,6 @@ export default function Navbar() {
         </nav>
 
         <div className="px-8 pt-2">
-          <Link
-            href="/account"
-            onClick={() => setMobileOpen(false)}
-            className="flex items-center gap-3 py-3 text-[13px] font-medium text-brand-muted hover:text-brand-primary transition-colors"
-          >
-            <User size={16} />
-            My Account
-          </Link>
-          <Link
-            href="/account"
-            onClick={() => setMobileOpen(false)}
-            className="flex items-center gap-3 py-3 text-[13px] font-medium text-brand-muted hover:text-brand-primary transition-colors"
-          >
-            <Heart size={16} />
-            Wishlist
-          </Link>
           <Link
             href="/cart"
             onClick={() => setMobileOpen(false)}

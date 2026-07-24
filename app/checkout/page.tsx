@@ -256,10 +256,7 @@ export default function CheckoutPage() {
           <span className="font-medium text-brand-text">{form.email}</span>.
           You will receive an M-Pesa payment prompt shortly.
         </p>
-        <div className="flex gap-4">
-          <Link href="/shop" className="btn-primary">Continue Shopping</Link>
-          <Link href="/account/orders" className="btn-ghost">View Orders</Link>
-        </div>
+        <Link href="/shop" className="btn-primary">Continue Shopping</Link>
       </div>
     );
   }

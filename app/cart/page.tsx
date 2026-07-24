@@ -3,13 +3,11 @@
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Trash2, Plus, Minus, ShoppingBag, ArrowRight, Tag, X } from "lucide-react";
+import { Trash2, Plus, Minus, ShoppingBag, ArrowRight, Tag, X, MessageCircle } from "lucide-react";
 import { useCartStore } from "@/store/cartStore";
 import { formatPrice } from "@/lib/utils";
 
 // ── Offline fallback coupons ──────────────────────────────
-// Used when WooCommerce API is not yet available.
-// Once WooCommerce is live, real coupons are validated via API.
 const OFFLINE_COUPONS: Record<string, { type: string; amount: number }> = {
   "EVOLVE10": { type: "percent",    amount: 10 },
   "NEWDROP":  { type: "percent",    amount: 15 },
@@ -39,7 +37,6 @@ export default function CartPage() {
   const SHIPPING_COST      = totalPrice >= SHIPPING_THRESHOLD ? 0 : 500;
   const amountToFreeShip   = SHIPPING_THRESHOLD - totalPrice;
 
-  // Calculate discount based on type
   const discountAmount = promoCode
     ? promoType === "percent"
       ? Math.round(totalPrice * (promoAmount / 100))
@@ -47,6 +44,19 @@ export default function CartPage() {
     : 0;
 
   const orderTotal = totalPrice - discountAmount + SHIPPING_COST;
+
+  // ── WhatsApp order message ─────────────────────────────
+  // Builds a pre-filled message listing every cart item so
+  // customers can place an order directly via WhatsApp as
+  // an alternative to the online checkout flow.
+  const whatsappItemsList = items
+    .map((item) => `- ${item.name} (${item.size}/${item.colour}) x${item.quantity} — ${formatPrice(item.price * item.quantity)}`)
+    .join("\n");
+
+  const whatsappMessage =
+    `Hi, I'd like to place an order:\n\n${whatsappItemsList}\n\nTotal: ${formatPrice(orderTotal)}`;
+
+  const whatsappOrderUrl = `https://wa.me/2540141437239?text=${encodeURIComponent(whatsappMessage)}`;
 
   // ── Validate Promo Code ───────────────────────────────
   async function applyPromoCode() {
@@ -57,7 +67,6 @@ export default function CartPage() {
     setPromoError("");
 
     try {
-      // Try WooCommerce API first
       const res = await fetch(`/api/coupons/${code}`);
       const data = await res.json();
 
@@ -67,7 +76,6 @@ export default function CartPage() {
         setPromoAmount(Number(data.amount));
         setPromoError("");
       } else {
-        // API returned invalid — try offline fallback
         const offline = OFFLINE_COUPONS[code];
         if (offline) {
           setPromoCode(code);
@@ -81,7 +89,6 @@ export default function CartPage() {
         }
       }
     } catch {
-      // API unreachable — try offline fallback
       const offline = OFFLINE_COUPONS[code];
       if (offline) {
         setPromoCode(code);
@@ -181,7 +188,6 @@ export default function CartPage() {
 
         {/* Left: Cart Items */}
         <div>
-          {/* Column Headers */}
           <div className="hidden md:grid grid-cols-[2fr_1fr_1fr_1fr] gap-4 pb-4 border-b border-brand-border text-[11px] font-semibold tracking-widest uppercase text-brand-muted">
             <span>Product</span>
             <span className="text-center">Price</span>
@@ -189,14 +195,12 @@ export default function CartPage() {
             <span className="text-right">Total</span>
           </div>
 
-          {/* Items */}
           <div className="divide-y divide-brand-border">
             {mounted && items.map((item) => (
               <div
                 key={`${item.productId}-${item.variationId}-${item.size}-${item.colour}`}
                 className="grid grid-cols-1 md:grid-cols-[2fr_1fr_1fr_1fr] gap-4 items-center py-6"
               >
-                {/* Product Info */}
                 <div className="flex gap-4 items-start">
                   <div className="relative w-20 h-24 flex-shrink-0 overflow-hidden bg-[#EDE8E2]">
                     <Image src={item.image} alt={item.name} fill className="object-cover" />
@@ -211,12 +215,10 @@ export default function CartPage() {
                   </div>
                 </div>
 
-                {/* Price */}
                 <p className="hidden md:block text-[14px] font-medium text-brand-text text-center">
                   {formatPrice(item.price)}
                 </p>
 
-                {/* Quantity Controls */}
                 <div className="flex items-center gap-2 md:justify-center">
                   <button
                     onClick={() => updateQuantity(item.productId, item.quantity - 1, item.variationId)}
@@ -244,7 +246,6 @@ export default function CartPage() {
                   </button>
                 </div>
 
-                {/* Line Total */}
                 <p className="hidden md:block text-[14px] font-semibold text-brand-dark text-right">
                   {formatPrice(item.price * item.quantity)}
                 </p>
@@ -252,7 +253,6 @@ export default function CartPage() {
             ))}
           </div>
 
-          {/* Cart Actions */}
           <div className="flex items-center justify-between mt-6 pt-6 border-t border-brand-border">
             <Link href="/shop" className="text-[12px] text-brand-muted hover:text-brand-primary transition-colors tracking-wide uppercase underline">
               Continue Shopping
@@ -273,7 +273,6 @@ export default function CartPage() {
               ORDER SUMMARY
             </h2>
 
-            {/* Subtotal */}
             <div className="flex justify-between items-center mb-3 text-[14px]">
               <span className="text-brand-muted">Subtotal</span>
               <span className="font-medium text-brand-text">
@@ -281,7 +280,6 @@ export default function CartPage() {
               </span>
             </div>
 
-            {/* Discount */}
             {promoCode && (
               <div className="flex justify-between items-center mb-3 text-[14px]">
                 <span className="text-green-600 flex items-center gap-1">
@@ -295,7 +293,6 @@ export default function CartPage() {
               </div>
             )}
 
-            {/* Shipping */}
             <div className="flex justify-between items-center mb-6 text-[14px]">
               <span className="text-brand-muted">Shipping</span>
               <span className="font-medium text-brand-text">
@@ -310,7 +307,6 @@ export default function CartPage() {
 
             <div className="border-t border-brand-border mb-6" />
 
-            {/* Total */}
             <div className="flex justify-between items-center mb-8">
               <span className="text-[15px] font-semibold text-brand-text">Total</span>
               <span className="text-[20px] font-bold text-brand-dark">
@@ -318,7 +314,6 @@ export default function CartPage() {
               </span>
             </div>
 
-            {/* Promo Code */}
             {!promoCode ? (
               <div className="mb-6">
                 <p className="text-[11px] font-semibold tracking-widest uppercase text-brand-text mb-2">
@@ -376,6 +371,17 @@ export default function CartPage() {
               Proceed to Checkout
               <ArrowRight size={16} />
             </Link>
+
+            {/* WhatsApp Order Button */}
+            <a
+              href={whatsappOrderUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full flex items-center justify-center gap-3 border-2 border-brand-dark text-brand-dark py-4 text-[13px] font-semibold tracking-widest uppercase hover:bg-brand-dark hover:text-white transition-colors mt-3"
+            >
+              <MessageCircle size={16} />
+              Order via WhatsApp
+            </a>
 
             {/* Payment Badges */}
             <div className="mt-5 flex gap-2 justify-center flex-wrap">

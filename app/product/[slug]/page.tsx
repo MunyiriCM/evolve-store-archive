@@ -1,12 +1,11 @@
 "use client";
 
-import { use, useState, useEffect } from "react";
+import { use, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ShoppingBag, Heart, ChevronLeft, MessageCircle } from "lucide-react";
+import { ShoppingBag, ChevronLeft, MessageCircle } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
 import { useCartStore } from "@/store/cartStore";
-import { useWishlistStore } from "@/store/wishlistStore";
 import { PRODUCTS } from "@/lib/products-data";
 
 export default function ProductPage({
@@ -24,13 +23,7 @@ export default function ProductPage({
   const [added,          setAdded]          = useState(false);
   const [sizeError,      setSizeError]      = useState(false);
 
-  const addItem         = useCartStore((s) => s.addItem);
-  const toggleWishlist  = useWishlistStore((s) => s.toggleItem);
-  const wishlisted      = useWishlistStore((s) => s.isWishlisted(product.id));
-
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => { setMounted(true); }, []);
-  const isWishlisted = mounted && wishlisted;
+  const addItem = useCartStore((s) => s.addItem);
 
   const currentColour = product.colours.find((c) => c.name === selectedColour) ?? product.colours[0];
   const activeImage = showBack && currentColour.back ? currentColour.back : currentColour.image;
@@ -73,16 +66,6 @@ export default function ProductPage({
     setTimeout(() => setAdded(false), 2500);
   }
 
-  function handleWishlistToggle() {
-    toggleWishlist({
-      id:    product.id,
-      name:  product.name,
-      slug:  product.slug,
-      price: product.price,
-      image: currentColour.image,
-    });
-  }
-
   return (
     <div className="bg-brand-bg min-h-screen">
 
@@ -106,11 +89,12 @@ export default function ProductPage({
 
       <div className="px-10 py-8 grid grid-cols-1 md:grid-cols-2 gap-12 max-w-6xl mx-auto">
 
+        {/* Left: Image */}
         <div className="flex flex-col gap-4">
           <div className="relative overflow-hidden bg-[#EDE8E2]" style={{ aspectRatio: "3/4" }}>
             <Image
               src={activeImage}
-              alt={product.name + " — " + selectedColour + (showBack ? " (back)" : "")}
+              alt={`${product.name} — ${selectedColour}${showBack ? " (back)" : ""}`}
               fill
               className="object-cover"
               priority
@@ -130,7 +114,7 @@ export default function ProductPage({
                   !showBack ? "border-brand-dark" : "border-transparent hover:border-brand-muted"
                 }`}
               >
-                <Image src={currentColour.image} alt={product.name + " front"} fill className="object-cover" />
+                <Image src={currentColour.image} alt={`${product.name} front`} fill className="object-cover" />
                 <span className="absolute bottom-0 inset-x-0 bg-black/50 text-white text-[9px] text-center py-0.5 tracking-widest uppercase">
                   Front
                 </span>
@@ -141,7 +125,7 @@ export default function ProductPage({
                   showBack ? "border-brand-dark" : "border-transparent hover:border-brand-muted"
                 }`}
               >
-                <Image src={currentColour.back} alt={product.name + " back"} fill className="object-cover" />
+                <Image src={currentColour.back} alt={`${product.name} back`} fill className="object-cover" />
                 <span className="absolute bottom-0 inset-x-0 bg-black/50 text-white text-[9px] text-center py-0.5 tracking-widest uppercase">
                   Back
                 </span>
@@ -150,6 +134,7 @@ export default function ProductPage({
           )}
         </div>
 
+        {/* Right: Product Info */}
         <div className="flex flex-col">
 
           <p className="text-[11px] text-brand-muted tracking-widest uppercase mb-3">
@@ -221,6 +206,7 @@ export default function ProductPage({
             </div>
           </div>
 
+          {/* Add to Cart */}
           <div className="flex gap-3 mb-8">
             <button
               onClick={handleAddToCart}
@@ -230,18 +216,6 @@ export default function ProductPage({
             >
               <ShoppingBag size={16} />
               {added ? "Added to Cart ✓" : "Add to Cart"}
-            </button>
-
-            <button
-              onClick={handleWishlistToggle}
-              aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
-              className={`w-14 h-14 border flex items-center justify-center transition-all ${
-                isWishlisted
-                  ? "border-brand-primary text-brand-primary bg-brand-primary/5"
-                  : "border-brand-border text-brand-dark hover:text-brand-primary hover:border-brand-primary"
-              }`}
-            >
-              <Heart size={18} strokeWidth={1.8} fill={isWishlisted ? "currentColor" : "none"} />
             </button>
           </div>
 
