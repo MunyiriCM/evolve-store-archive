@@ -64,20 +64,21 @@ export default function CheckoutPage() {
   const [mounted,        setMounted]        = useState(false);
   const [isSubmitting,   setIsSubmitting]   = useState(false);
   const [orderNumber,    setOrderNumber]    = useState("");
+  const [orderError,     setOrderError]     = useState("");
 
   useEffect(() => { setMounted(true); }, []);
 
   const [form, setForm] = useState({
     firstName:        "",
     lastName:         "",
-    email:            "",
-    phone:            "",
-    address1:         "",
-    address2:         "",
-    country:          "Kenya",
-    county:           "",
-    mpesaPhone:       "",
-    marketingConsent: false,
+    email:             "",
+    phone:             "",
+    address1:          "",
+    address2:          "",
+    country:           "Kenya",
+    county:            "",
+    mpesaPhone:        "",
+    marketingConsent:  false,
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -149,11 +150,69 @@ export default function CheckoutPage() {
     return Object.keys(e).length === 0;
   }
 
+  // ── Place Order ───────────────────────────────────────
+  // Sends the order details to /api/send-order-email, which
+  // emails the store owner the full order and sends the
+  // customer a confirmation email via Resend.
   async function handlePlaceOrder() {
     if (!validatePayment()) return;
     setIsSubmitting(true);
-    await new Promise((res) => setTimeout(res, 1500));
+    setOrderError("");
+
     const num = `EV${Date.now().toString().slice(-6)}`;
+
+    try {
+      const res = await fetch("/api/send-order-email", {
+        method:  "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          orderNumber: num,
+          customer: {
+            firstName: form.firstName,
+            lastName:  form.lastName,
+            email:     form.email,
+            phone:     form.phone,
+          },
+          address: {
+            address1: form.address1,
+            address2: form.address2,
+            country:  form.country,
+            county:   isKenya ? form.county : undefined,
+          },
+          shipping: {
+            label: shippingLabel,
+            cost:  shippingCost,
+          },
+          payment: {
+            method:     "M-Pesa / Airtel Money",
+            mpesaPhone: form.mpesaPhone,
+          },
+          marketingConsent: form.marketingConsent,
+          items: items.map((item) => ({
+            name:     item.name,
+            size:     item.size ?? "",
+            colour:   item.colour ?? "",
+            price:    item.price,
+            quantity: item.quantity,
+          })),
+          subtotal: totalPrice,
+          total:    orderTotal,
+        }),
+      });
+
+      const data = await res.json();
+
+      if (!data.success) {
+        console.error("Order email failed:", data.error);
+        // Still proceed to success screen — the order intent is
+        // captured, email delivery failure shouldn't block checkout
+      }
+    } catch (err) {
+      console.error("Order email request failed:", err);
+      // Same reasoning — don't block the customer's checkout
+      // on an email delivery issue
+    }
+
     setOrderNumber(num);
     clearCart();
     setStep("success");
@@ -515,6 +574,12 @@ export default function CheckoutPage() {
                   <span className="text-[18px] font-bold text-brand-dark">{formatPrice(orderTotal)}</span>
                 </div>
               </div>
+
+              {orderError && (
+                <div className="bg-red-50 border border-red-200 px-5 py-3 mb-6">
+                  <p className="text-[13px] text-red-600">{orderError}</p>
+                </div>
+              )}
 
               <div className="flex gap-4">
                 <button onClick={() => setStep("shipping")} className="btn-ghost">Back</button>

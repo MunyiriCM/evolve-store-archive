@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { formatPrice } from "@/lib/utils";
@@ -21,14 +24,11 @@ const HERO_COLLAGE = [
 ];
 
 // ── Curated Featured Picks ─────────────────────────────────
-// Deliberately varied colours per product instead of defaulting
-// to each product's first-listed colour, so the section doesn't
-// look monochrome
 const FEATURED_PICKS = [
-  { slug: "classic-hoodie",      colour: "Black"  },
   { slug: "classic-tee",         colour: "Blue"   },
   { slug: "short-sleeve-hoodie", colour: "Orange" },
   { slug: "waffle-tee",          colour: "Pink"   },
+  { slug: "classic-polo",        colour: "Cream"  },
 ];
 
 export default function HomePage() {
@@ -60,13 +60,13 @@ export default function HomePage() {
             READY FOR<br />
             THE NEXT<br />
             <span style={{ WebkitTextStroke: "2px #C46230", color: "transparent" }}>
-              CHAPTER
+              CHAPTER?
             </span>
           </h1>
 
           <p className="text-[15px] font-light leading-relaxed text-brand-muted max-w-[360px] mb-10">
             Premium streetwear built for those who move with intention.
-            
+            Crafted for East Africa&apos;s next generation.
           </p>
 
           <div className="flex gap-4 items-center">
@@ -195,7 +195,7 @@ export default function HomePage() {
         </div>
         <div>
           <p className="text-[15px] font-light leading-relaxed text-white/65 mb-8">
-            EVOLVE is 
+            EVOLVE is the lifestyle and merchandise brand of Evolution Nexus,
             created to inspire intentional growth and purposeful living.
             Every product is a reminder that becoming is a daily choice.
           </p>
@@ -206,23 +206,83 @@ export default function HomePage() {
       </section>
 
       {/* ── NEWSLETTER ─────────────────────────────────── */}
-      <section className="px-10 py-20 text-center border-t border-brand-border">
-        <h2 className="font-display text-[52px] text-brand-dark leading-none tracking-wide mb-3">
-          STAY IN THE LOOP
-        </h2>
-        <p className="text-[14px] text-brand-muted mb-8">
-          New drops, exclusive offers, and early access — straight to your inbox.
+      <NewsletterSection />
+
+    </div>
+  );
+}
+
+// ── Newsletter Section ────────────────────────────────────
+// Handles the actual subscription — sends the email to
+// /api/subscribe, which emails the subscriber a welcome
+// message and notifies the store owner.
+function NewsletterSection() {
+  const [email,    setEmail]    = useState("");
+  const [status,   setStatus]   = useState<"idle" | "loading" | "success" | "error">("idle");
+  const [errorMsg, setErrorMsg] = useState("");
+
+  async function handleSubscribe(e: React.FormEvent) {
+    e.preventDefault();
+    setStatus("loading");
+    setErrorMsg("");
+
+    try {
+      const res = await fetch("/api/subscribe", {
+        method:  "POST",
+        headers: { "Content-Type": "application/json" },
+        body:    JSON.stringify({ email }),
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        setStatus("success");
+        setEmail("");
+      } else {
+        setStatus("error");
+        setErrorMsg(data.error || "Something went wrong.");
+      }
+    } catch {
+      setStatus("error");
+      setErrorMsg("Something went wrong. Please try again.");
+    }
+  }
+
+  return (
+    <section className="px-10 py-20 text-center border-t border-brand-border">
+      <h2 className="font-display text-[52px] text-brand-dark leading-none tracking-wide mb-3">
+        STAY IN THE LOOP
+      </h2>
+      <p className="text-[14px] text-brand-muted mb-8">
+        New drops, exclusive offers, and early access — straight to your inbox.
+      </p>
+
+      {status === "success" ? (
+        <p className="text-[14px] text-green-700 font-medium max-w-md mx-auto">
+          You&apos;re subscribed! Check your inbox for a welcome email.
         </p>
-        <div className="flex max-w-md mx-auto">
+      ) : (
+        <form onSubmit={handleSubscribe} className="flex max-w-md mx-auto">
           <input
             type="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
             placeholder="Your email address"
             className="flex-1 px-5 py-3.5 border border-brand-border bg-white text-brand-text text-[14px] outline-none focus:border-brand-primary transition-colors placeholder:text-brand-muted"
           />
-          <button className="btn-primary whitespace-nowrap">Subscribe</button>
-        </div>
-      </section>
+          <button
+            type="submit"
+            disabled={status === "loading"}
+            className="btn-primary whitespace-nowrap disabled:opacity-60"
+          >
+            {status === "loading" ? "..." : "Subscribe"}
+          </button>
+        </form>
+      )}
 
-    </div>
+      {status === "error" && (
+        <p className="text-[12px] text-red-500 mt-3">{errorMsg}</p>
+      )}
+    </section>
   );
 }
