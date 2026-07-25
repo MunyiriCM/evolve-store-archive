@@ -9,7 +9,6 @@ import { PRODUCTS } from "@/lib/products-data";
 const CATEGORY_DISPLAY = [
   { name: "Outerwear", slug: "outerwear",   image: "/products/classic-tee-white.jpg" },
   { name: "Tops",      slug: "tops",        image: "/products/classic-tee-black.jpg" },
-  { name: "Bottoms",   slug: "bottoms",     image: "/products/sweatpants-blue.jpg"   },
   { name: "Kids",      slug: "kids",        image: "/products/kids-set.jpg"          },
 ];
 
@@ -66,7 +65,7 @@ export default function HomePage() {
 
           <p className="text-[15px] font-light leading-relaxed text-brand-muted max-w-[360px] mb-10">
             Premium streetwear built for those who move with intention.
-            Crafted for East Africa&apos;s next generation.
+            
           </p>
 
           <div className="flex gap-4 items-center">
@@ -94,7 +93,7 @@ export default function HomePage() {
       <section className="px-10 py-16 border-t border-brand-border">
         <p className="section-label">Shop by Category</p>
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {CATEGORY_DISPLAY.map((cat) => {
             const count = PRODUCTS.filter((p) => p.categorySlug === cat.slug).length;
             return (

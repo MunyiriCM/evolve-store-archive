@@ -170,7 +170,7 @@ export const PRODUCTS: Product[] = [
     category: "Kids",
     categorySlug: "kids",
     tag: "New",
-    sizes: ["3-4Y", "5-6Y", "7-8Y", "9-10Y"],
+    sizes: ["3-4 Years", "5-6Y", "7-8Y", "9-10Y"],
     description: "A matching hoodie and sweatpants set for kids, made from the same soft fleece as our adult range. Built for play, made to last.",
     colours: [
       { name: "Black", hex: COLOUR_HEX.Black, image: "/products/kids-set.jpg" },
@@ -186,7 +186,7 @@ export const PRODUCTS: Product[] = [
     category: "Kids",
     categorySlug: "kids",
     tag: "New",
-    sizes: ["3-4Y", "5-6Y", "7-8Y", "9-10Y"],
+    sizes: ["3-4 Years", "5-6Y", "7-8Y", "9-10Y"],
     description: "A heavyweight fleece hoodie for kids, matching the same quality and construction as our adult Classic Hoodie. Kangaroo pocket, drawstring hood, ribbed cuffs.",
     colours: [
       { name: "Blue",  hex: COLOUR_HEX.Blue,  image: "/products/kids-hoodie-blue.jpg",  back: "/products/kids-hoodie-blue-back.jpg"  },
@@ -208,7 +208,7 @@ export const PRODUCTS: Product[] = [
     category: "Kids",
     categorySlug: "kids",
     tag: "",
-    sizes: ["3-4Y", "5-6Y", "7-8Y", "9-10Y"],
+    sizes: ["3-4 Years", "5-6Y", "7-8Y", "9-10Y"],
     description: "A smart-casual polo shirt for kids in breathable piqué cotton. Same clean, tailored look as our adult Classic Polo.",
     colours: [
       { name: "Blue",  hex: COLOUR_HEX.Blue,  image: "/products/kids-polo-blue.jpg"  },
@@ -227,7 +227,7 @@ export const PRODUCTS: Product[] = [
     category: "Kids",
     categorySlug: "kids",
     tag: "New",
-    sizes: ["3-4Y", "5-6Y", "7-8Y", "9-10Y"],
+    sizes: ["3-4 Years", "5-6Y", "7-8Y", "9-10Y"],
     description: "A textured waffle-knit tee for kids, matching the same premium feel as our adult Waffle Tee.",
     colours: [
       { name: "Black", hex: COLOUR_HEX.Black, image: "/products/kids-waffle-black.jpg", back: "/products/kids-waffle-black-back.jpg" },
@@ -252,12 +252,12 @@ export const PRODUCTS: Product[] = [
     sizes: ["S", "M", "L", "XL", "XXL"],
     description: "A quarter-zip sweater hoodie with a refined, elevated look. Soft fleece interior, structured collar, and a relaxed fit for smart-casual everyday wear.",
     colours: [
-      { name: "Black",  hex: COLOUR_HEX.Black,  image: "/products/sweater-hoodie-black.jpg",  back: "/products/sweater-hoodie-black-back.jpg"  },
-      { name: "Green",  hex: COLOUR_HEX.Green,  image: "/products/sweater-hoodie-green.jpg",  back: "/products/sweater-hoodie-green-back.jpg"  },
-      { name: "Red",    hex: COLOUR_HEX.Red,    image: "/products/sweater-hoodie-red.jpg",    back: "/products/sweater-hoodie-red-back.jpg"    },
-      { name: "Cream",  hex: COLOUR_HEX.Cream,  image: "/products/sweater-hoodie-cream.jpg",  back: "/products/sweater-hoodie-cream-back.jpg"  },
-      { name: "Purple", hex: "#7A5C8A",         image: "/products/sweater-hoodie-purple.jpg", back: "/products/sweater-hoodie-purple-back.jpg" },
-      { name: "White",  hex: COLOUR_HEX.White,  image: "/products/sweater-hoodie-white.jpg",  back: "/products/sweater-hoodie-white-back.jpg"  },
+      { name: "Black",  hex: COLOUR_HEX.Black,  image: "/products/sweater-hoodie-black.jpg"  },
+      { name: "Green",  hex: COLOUR_HEX.Green,  image: "/products/sweater-hoodie-green.jpg"  },
+      { name: "Red",    hex: COLOUR_HEX.Red,    image: "/products/sweater-hoodie-red.jpg"    },
+      { name: "Cream",  hex: COLOUR_HEX.Cream,  image: "/products/sweater-hoodie-cream.jpg"  },
+      { name: "Purple", hex: "#7A5C8A",         image: "/products/sweater-hoodie-purple.jpg" },
+      { name: "White",  hex: COLOUR_HEX.White,  image: "/products/sweater-hoodie-white.jpg"  },
     ],
   },
 
@@ -288,7 +288,7 @@ export const PRODUCTS: Product[] = [
     category: "Kids",
     categorySlug: "kids",
     tag: "New",
-    sizes: ["3-4Y", "5-6Y", "7-8Y", "9-10Y"],
+    sizes: ["3-4 Years", "5-6 Years", "7-8 Years", "9-10 Years"],
     description: "A textured waffle-knit polo for kids, matching the structured collar and premium feel of our adult Waffle Polo.",
     colours: [
       { name: "White", hex: COLOUR_HEX.White, image: "/products/kids-polo-white.jpg" },
@@ -321,7 +321,6 @@ export const CATEGORIES = [
   { name: "All",         slug: "all"         },
   { name: "Tops",        slug: "tops"        },
   { name: "Outerwear",   slug: "outerwear"   },
-  { name: "Bottoms",     slug: "bottoms"     },
   { name: "Accessories", slug: "accessories" },
   { name: "Kids",        slug: "kids"        },
 ];
