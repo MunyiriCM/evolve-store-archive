@@ -138,7 +138,7 @@ export async function POST(request: NextRequest) {
         subject: `Order Confirmed — ${order.orderNumber}`,
         html: `
           <div style="font-family: sans-serif; max-width: 500px; margin: 0 auto; padding: 24px;">
-            <h1 style="color:#723B18;">Thank you, ${order.customer.firstName}!</h1>
+            <h1 style="color:#723B18;">Confirmed. Thank you!</h1>
             <p>Your order <strong>${order.orderNumber}</strong> has been received.</p>
             <p>Total: <strong>KES ${order.total.toLocaleString()}</strong></p>
             <p>Our team will contact you shortly to confirm payment and delivery details.</p>
