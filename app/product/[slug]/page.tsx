@@ -1,12 +1,12 @@
 "use client";
 
-import { use, useState } from "react";
+import { use, useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ShoppingBag, ChevronLeft, MessageCircle } from "lucide-react";
+import { ShoppingBag, ChevronLeft, MessageCircle, Loader2 } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
 import { useCartStore } from "@/store/cartStore";
-import { PRODUCTS } from "@/lib/products-data";
+import { getProductBySlug, getAllProducts, type Product } from "@/lib/sanityQueries";
 
 export default function ProductPage({
   params,
@@ -15,27 +15,79 @@ export default function ProductPage({
 }) {
   const { slug } = use(params);
 
-  const product = PRODUCTS.find((p) => p.slug === slug) ?? PRODUCTS[0];
+  const [product,     setProduct]     = useState<Product | null>(null);
+  const [related,     setRelated]     = useState<Product[]>([]);
+  const [loading,     setLoading]     = useState(true);
+  const [notFound,    setNotFound]    = useState(false);
 
   const [selectedSize,   setSelectedSize]   = useState("");
-  const [selectedColour, setSelectedColour] = useState(product.colours[0].name);
+  const [selectedColour, setSelectedColour] = useState("");
   const [showBack,       setShowBack]       = useState(false);
   const [added,          setAdded]          = useState(false);
   const [sizeError,      setSizeError]      = useState(false);
 
   const addItem = useCartStore((s) => s.addItem);
 
+  // ── Fetch the product and its related items ───────────
+  useEffect(() => {
+    setLoading(true);
+    setNotFound(false);
+
+    getProductBySlug(slug)
+      .then(async (fetchedProduct) => {
+        if (!fetchedProduct) {
+          setNotFound(true);
+          setLoading(false);
+          return;
+        }
+
+        setProduct(fetchedProduct);
+        setSelectedColour(fetchedProduct.colours[0].name);
+
+        // Fetch all products once to build the related list
+        const allProducts = await getAllProducts();
+        const sameCategory = allProducts
+          .filter((p) => p.categorySlug === fetchedProduct.categorySlug && p.slug !== fetchedProduct.slug)
+          .slice(0, 4);
+        const fillIn = sameCategory.length >= 4
+          ? sameCategory
+          : [...sameCategory, ...allProducts.filter((p) => p.slug !== fetchedProduct.slug && !sameCategory.includes(p))].slice(0, 4);
+
+        setRelated(fillIn);
+        setLoading(false);
+      })
+      .catch((err) => {
+        console.error("Failed to load product from Sanity:", err);
+        setNotFound(true);
+        setLoading(false);
+      });
+  }, [slug]);
+
+  if (loading) {
+    return (
+      <div className="bg-brand-bg min-h-screen flex items-center justify-center">
+        <Loader2 size={32} className="text-brand-primary animate-spin" />
+      </div>
+    );
+  }
+
+  if (notFound || !product) {
+    return (
+      <div className="bg-brand-bg min-h-screen flex flex-col items-center justify-center px-10 text-center">
+        <h1 className="font-display text-[40px] text-brand-dark leading-none tracking-wide mb-4">
+          PRODUCT NOT FOUND
+        </h1>
+        <p className="text-[14px] text-brand-muted mb-8">
+          This product may have been removed or is no longer available.
+        </p>
+        <Link href="/shop" className="btn-primary">Back to Shop</Link>
+      </div>
+    );
+  }
+
   const currentColour = product.colours.find((c) => c.name === selectedColour) ?? product.colours[0];
   const activeImage = showBack && currentColour.back ? currentColour.back : currentColour.image;
-
   const isOneSize = product.sizes[0] === "One Size";
-
-  const related = PRODUCTS
-    .filter((p) => p.categorySlug === product.categorySlug && p.slug !== product.slug)
-    .slice(0, 4);
-  const relatedFinal = related.length >= 4
-    ? related
-    : [...related, ...PRODUCTS.filter((p) => p.slug !== product.slug && !related.includes(p))].slice(0, 4);
 
   const whatsappMessage = "Hi, I have a question about the " + product.name;
   const whatsappUrl = "https://wa.me/2540141437239?text=" + encodeURIComponent(whatsappMessage);
@@ -53,9 +105,9 @@ export default function ProductPage({
     setSizeError(false);
 
     addItem({
-      productId: product.id,
-      name:      product.name,
-      price:     Number(product.price),
+      productId: Number(product!.id.replace(/\D/g, "").slice(0, 8)) || Date.now(),
+      name:      product!.name,
+      price:     Number(product!.price),
       quantity:  1,
       image:     currentColour.image,
       size:      isOneSize ? "One Size" : selectedSize,
@@ -206,7 +258,6 @@ export default function ProductPage({
             </div>
           </div>
 
-          {/* Add to Cart */}
           <div className="flex gap-3 mb-8">
             <button
               onClick={handleAddToCart}
@@ -246,13 +297,13 @@ export default function ProductPage({
         </div>
       </div>
 
-      {relatedFinal.length > 0 && (
+      {related.length > 0 && (
         <section className="px-10 py-16 border-t border-brand-border">
           <h2 className="font-display text-[36px] text-brand-dark leading-none tracking-wide mb-8">
             YOU MAY ALSO LIKE
           </h2>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-5">
-            {relatedFinal.map((item) => (
+            {related.map((item) => (
               <Link key={item.id} href={`/product/${item.slug}`} className="group">
                 <div className="relative overflow-hidden bg-[#EDE8E2] mb-3" style={{ aspectRatio: "3/4" }}>
                   <Image

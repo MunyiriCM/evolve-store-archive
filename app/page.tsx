@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { formatPrice } from "@/lib/utils";
-import { PRODUCTS } from "@/lib/products-data";
+import { getAllProducts, type Product } from "@/lib/sanityQueries";
 
 const CATEGORY_DISPLAY = [
   { name: "Outerwear", slug: "outerwear",   image: "/products/classic-tee-white.jpg" },
@@ -13,6 +13,8 @@ const CATEGORY_DISPLAY = [
 ];
 
 // ── Hero Collage Images ────────────────────────────────────
+// Kept as static local images since these are purely
+// decorative and not tied to actual sellable products
 const HERO_COLLAGE = [
   { src: "/products/classic-hoodie-black.jpg",       alt: "Classic Hoodie — Black"        },
   { src: "/products/short-sleeve-hoodie-orange.jpg",  alt: "Short Sleeve Hoodie — Orange"  },
@@ -31,9 +33,24 @@ const FEATURED_PICKS = [
 ];
 
 export default function HomePage() {
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading,  setLoading]  = useState(true);
+
+  useEffect(() => {
+    getAllProducts()
+      .then((data) => {
+        setProducts(data);
+        setLoading(false);
+      })
+      .catch((err) => {
+        console.error("Failed to load products from Sanity:", err);
+        setLoading(false);
+      });
+  }, []);
+
   const featured = FEATURED_PICKS
     .map((pick) => {
-      const product = PRODUCTS.find((p) => p.slug === pick.slug);
+      const product = products.find((p) => p.slug === pick.slug);
       if (!product) return null;
       const colour = product.colours.find((c) => c.name === pick.colour) ?? product.colours[0];
       return { ...product, displayImage: colour.image, displayColour: colour.name };
@@ -59,13 +76,13 @@ export default function HomePage() {
             READY FOR<br />
             THE NEXT<br />
             <span style={{ WebkitTextStroke: "2px #C46230", color: "transparent" }}>
-              CHAPTER?
+              CHAPTER
             </span>
           </h1>
 
           <p className="text-[15px] font-light leading-relaxed text-brand-muted max-w-[360px] mb-10">
             Premium streetwear built for those who move with intention.
-            
+            Crafted for East Africa&apos;s next generation.
           </p>
 
           <div className="flex gap-4 items-center">
@@ -95,7 +112,7 @@ export default function HomePage() {
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {CATEGORY_DISPLAY.map((cat) => {
-            const count = PRODUCTS.filter((p) => p.categorySlug === cat.slug).length;
+            const count = products.filter((p) => p.categorySlug === cat.slug).length;
             return (
               <Link
                 key={cat.slug}
@@ -115,7 +132,7 @@ export default function HomePage() {
                     {cat.name.toUpperCase()}
                   </p>
                   <p className="text-[11px] text-white/70 tracking-widest uppercase mt-1">
-                    {count} {count === 1 ? "style" : "styles"}
+                    {loading ? "..." : `${count} ${count === 1 ? "style" : "styles"}`}
                   </p>
                 </div>
               </Link>
@@ -212,9 +229,6 @@ export default function HomePage() {
 }
 
 // ── Newsletter Section ────────────────────────────────────
-// Handles the actual subscription — sends the email to
-// /api/subscribe, which emails the subscriber a welcome
-// message and notifies the store owner.
 function NewsletterSection() {
   const [email,    setEmail]    = useState("");
   const [status,   setStatus]   = useState<"idle" | "loading" | "success" | "error">("idle");
